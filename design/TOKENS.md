@@ -19,6 +19,8 @@ UI, IBM Plex Mono for figures only. Implemented as Tailwind v4 `@theme` tokens i
 | `icon` | `#6E6862` | glyphs (back arrow) |
 | `keypad-tray` | `#EFEAE0` | numeric keypad tray |
 | `keypad-key-muted` | `#E9E3D8` | keypad backspace + inactive cell |
+| `destructive` | `#A0453A` | irreversible actions only (delete account, unlink) — the design's one reserved colour |
+| `ink-hint` | `#BEB7A7` | list chevrons, the unscored-day dash |
 | `accent` | `#3F6B52` | primary action, links, selection, band fill |
 | `accent-hover` | `#2F5240` | link / button hover |
 | `danger` | `#9E3B2E` | form error text (no design token — warm-red fill-in) |

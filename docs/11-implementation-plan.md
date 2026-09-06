@@ -127,8 +127,8 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 - [x] On app load, call `GET /me` to restore the signed-in state
 
 **Settings (minimal)**
-- [ ] Settings screen shell with a read-only profile section
-- [ ] Inline edit of one profile field wired to `PATCH /me` (full edit is F7)
+- [x] Settings screen shell with a read-only profile section
+- [x] Inline edit of one profile field wired to `PATCH /me` (full edit is F7)
 
 *Done when: sign-up → onboarding → reload → still in the flow, all on mocks.*
 

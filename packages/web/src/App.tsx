@@ -4,6 +4,7 @@ import { Home } from './routes/Home';
 import { Onboarding } from './routes/Onboarding';
 import { RedirectIfAuthed, RequireAuth, RequireOnboarded } from './routes/guards';
 import { ResetPlaceholder } from './routes/ResetPlaceholder';
+import { Settings } from './routes/Settings';
 import { SignIn } from './routes/SignIn';
 import { SignUp } from './routes/SignUp';
 import { Welcome } from './routes/Welcome';
@@ -23,6 +24,7 @@ export default function App() {
         <Route element={<RequireOnboarded />}>
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
+            <Route path="/settings" element={<Settings />} />
           </Route>
         </Route>
       </Route>

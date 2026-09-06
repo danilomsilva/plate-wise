@@ -60,6 +60,7 @@ Live in `packages/web/src/components/`. Each maps to a spec in
 | `ProgressDots` | Onboarding step dots (6px, current filled). |
 | `ChoiceCardGroup` | Single-select card row (radio-group semantics). |
 | `NumericKeypad` | The in-screen numeric pad for height / weight (no OS keyboard). |
+| `SettingRow` | A settings-list row — label left, value + chevron right, hairline bottom border. |
 | *(more added as screens need them — slider, reference band, index band)* |
 
 ## Screen ↔ mockup map
