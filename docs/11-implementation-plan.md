@@ -262,15 +262,15 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 *Goal: week and month trends, richer suggestions.*
 
 **Shared types**
-- [ ] `WeekScores` — 7 days, average, best, worst
-- [ ] `MonthScores` — per-day indexes, component averages, ultra-processed share series
-- [ ] Optional `Comparison` fields on week/month
+- [x] `WeekScores` — 7 days, average, best, worst
+- [x] `MonthScores` — per-day indexes, component averages, ultra-processed share series
+- [x] Optional `Comparison` fields on week/month
 
 **MSW history**
-- [ ] Seed ~5–6 weeks of mock daily scores with variation
-- [ ] Handler: `GET /scores/week?start=`
-- [ ] Handler: `GET /scores/month?month=`
-- [ ] Populate comparison fields only when two full comparable periods exist in the seed
+- [x] Seed ~5–6 weeks of mock daily scores with variation
+- [x] Handler: `GET /scores/week?start=`
+- [x] Handler: `GET /scores/month?month=`
+- [x] Populate comparison fields only when two full comparable periods exist in the seed
 
 **Week view**
 - [ ] Week view layout + week navigation
@@ -287,8 +287,8 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 - [ ] Comparative copy shown only when the comparison fields are present
 
 **Suggestions**
-- [ ] Rank own suggestions by recency + frequency against the seed
-- [ ] Cap the list at `SUGGESTIONS_MAX`, most useful first
+- [x] Rank own suggestions by recency + frequency against the seed
+- [x] Cap the list at `SUGGESTIONS_MAX`, most useful first
 
 *Done when: week and month screens render from mock history and never show a comparison on a thin baseline.*
 
