@@ -1,12 +1,21 @@
 import { http, HttpResponse, delay, type PathParams } from 'msw';
 import type {
   ApiError,
+  DayEntries,
+  Entry,
+  EntryItem,
   FoodGroup,
   NovaGroup,
   ParseRequest,
   ParseResponse,
   ResolvedItem,
+  SaveEntryBody,
+  Slot,
+  Suggestion,
+  UpdateEntryBody,
 } from '@platewise/shared';
+import { db } from '../db';
+import { currentUser } from '../session';
 
 interface Fixture {
   keywords: string[];
@@ -229,6 +238,33 @@ function toItem(f: Fixture, stated: boolean): ResolvedItem {
 const error = (status: number, code: string, message: string) =>
   HttpResponse.json<ApiError>({ error: { code, message } }, { status });
 
+const unauthorized = () => error(401, 'unauthenticated', 'Sign in to continue.');
+const notFound = () => error(404, 'not_found', 'Entry not found.');
+
+const uid = () => crypto.randomUUID();
+const today = () => new Date().toISOString().slice(0, 10);
+const entryKcal = (e: Entry) => e.items.reduce((sum, it) => sum + it.kcal, 0);
+const mealLabel = (items: { name: string }[]) => items.map((i) => i.name).join(', ');
+
+const toEntryItems = (items: ResolvedItem[]): EntryItem[] =>
+  items.map((it) => ({ ...it, id: uid() }));
+
+const stripItem = (it: EntryItem): ResolvedItem => ({
+  name: it.name,
+  quantity: it.quantity,
+  unit: it.unit,
+  kcal: it.kcal,
+  protein_g: it.protein_g,
+  carbs_g: it.carbs_g,
+  fat_g: it.fat_g,
+  nova_group: it.nova_group,
+  nova_source: it.nova_source,
+  food_group: it.food_group,
+  assumed_quantity: it.assumed_quantity,
+  estimated: it.estimated,
+  confidence: it.confidence,
+});
+
 export const entriesHandlers = [
   http.post<PathParams, ParseRequest, ParseResponse | ApiError>(
     '/api/entries/parse',
@@ -273,4 +309,100 @@ export const entriesHandlers = [
       return HttpResponse.json<ParseResponse>({ items });
     },
   ),
+
+  http.post<PathParams, SaveEntryBody, Entry | ApiError>('/api/entries', async ({ request }) => {
+    const user = currentUser();
+    if (!user) return unauthorized();
+    const body = await request.json();
+    await delay(400);
+    const now = new Date().toISOString();
+    const entry: Entry = {
+      id: uid(),
+      user_id: user.profile.id,
+      date: body.date,
+      slot: body.slot,
+      logged_at: body.logged_at,
+      source: body.source,
+      ...(body.copied_from_entry_id ? { copied_from_entry_id: body.copied_from_entry_id } : {}),
+      items: toEntryItems(body.items),
+      created_at: now,
+      updated_at: now,
+    };
+    db.createEntry(entry);
+    return HttpResponse.json<Entry>(entry, { status: 201 });
+  }),
+
+  http.get<PathParams, never, DayEntries | ApiError>('/api/entries', ({ request }) => {
+    const user = currentUser();
+    if (!user) return unauthorized();
+    const date = new URL(request.url).searchParams.get('date') ?? today();
+    const entries = db.entriesFor(user.profile.id, date);
+    return HttpResponse.json<DayEntries>({
+      date,
+      entries,
+      total_kcal: entries.reduce((sum, e) => sum + entryKcal(e), 0),
+    });
+  }),
+
+  http.get<PathParams, never, Suggestion[] | ApiError>(
+    '/api/entries/suggestions',
+    ({ request }) => {
+      const user = currentUser();
+      if (!user) return unauthorized();
+      const slot = new URL(request.url).searchParams.get('slot') as Slot | null;
+      const pool = db.userEntries(user.profile.id).filter((e) => (slot ? e.slot === slot : true));
+
+      const byLabel = new Map<string, { entry: Entry; count: number }>();
+      for (const entry of pool) {
+        const key = `${entry.slot}::${mealLabel(entry.items).toLowerCase()}`;
+        const hit = byLabel.get(key);
+        if (hit) hit.count += 1;
+        else byLabel.set(key, { entry, count: 1 });
+      }
+
+      const suggestions: Suggestion[] = [...byLabel.values()]
+        .sort((a, b) => b.count - a.count || b.entry.logged_at.localeCompare(a.entry.logged_at))
+        .slice(0, 6)
+        .map(({ entry, count }) => ({
+          source_entry_id: entry.id,
+          slot: entry.slot,
+          label: mealLabel(entry.items),
+          items: entry.items.map(stripItem),
+          total_kcal: entryKcal(entry),
+          count,
+        }));
+      return HttpResponse.json<Suggestion[]>(suggestions);
+    },
+  ),
+
+  http.patch<PathParams, UpdateEntryBody, Entry | ApiError>(
+    '/api/entries/:id',
+    async ({ request, params }) => {
+      const user = currentUser();
+      if (!user) return unauthorized();
+      const existing = db.entries.get(String(params.id));
+      if (!existing || existing.user_id !== user.profile.id) return notFound();
+      const patch = await request.json();
+      await delay(300);
+      const updated: Entry = {
+        ...existing,
+        ...(patch.slot ? { slot: patch.slot } : {}),
+        ...(patch.date ? { date: patch.date } : {}),
+        ...(patch.logged_at ? { logged_at: patch.logged_at } : {}),
+        ...(patch.items ? { items: toEntryItems(patch.items) } : {}),
+        updated_at: new Date().toISOString(),
+      };
+      db.entries.set(updated.id, updated);
+      return HttpResponse.json<Entry>(updated);
+    },
+  ),
+
+  http.delete<PathParams, never, ApiError | undefined>('/api/entries/:id', ({ params }) => {
+    const user = currentUser();
+    if (!user) return unauthorized();
+    const existing = db.entries.get(String(params.id));
+    if (!existing || existing.user_id !== user.profile.id) return notFound();
+    db.entries.delete(existing.id);
+    return new HttpResponse(null, { status: 204 });
+  }),
 ];

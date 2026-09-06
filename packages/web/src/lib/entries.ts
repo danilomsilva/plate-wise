@@ -1,4 +1,15 @@
-import type { FoodGroup, NovaGroup, ParseRequest, ParseResponse, Slot } from '@platewise/shared';
+import type {
+  DayEntries,
+  Entry,
+  FoodGroup,
+  NovaGroup,
+  ParseRequest,
+  ParseResponse,
+  SaveEntryBody,
+  Slot,
+  Suggestion,
+  UpdateEntryBody,
+} from '@platewise/shared';
 import { apiClient } from './api';
 
 export const SLOTS: { value: Slot; label: string }[] = [
@@ -23,6 +34,25 @@ export const parseEntry = (body: ParseRequest): Promise<ParseResponse> =>
     method: 'POST',
     body: JSON.stringify(body),
   });
+
+export const saveEntry = (body: SaveEntryBody): Promise<Entry> =>
+  apiClient<Entry>('/entries', { method: 'POST', body: JSON.stringify(body) });
+
+export const updateEntry = (id: string, body: UpdateEntryBody): Promise<Entry> =>
+  apiClient<Entry>(`/entries/${id}`, { method: 'PATCH', body: JSON.stringify(body) });
+
+export const deleteEntry = (id: string): Promise<void> =>
+  apiClient<void>(`/entries/${id}`, { method: 'DELETE' });
+
+export const getDayEntries = (date: string): Promise<DayEntries> =>
+  apiClient<DayEntries>(`/entries?date=${date}`);
+
+export const getSuggestions = (slot: Slot): Promise<Suggestion[]> =>
+  apiClient<Suggestion[]>(`/entries/suggestions?slot=${slot}`);
+
+/** YYYY-MM-DD for a Date, in local time. */
+export const toDateKey = (d: Date): string =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 export interface FoodOption {
   name: string;

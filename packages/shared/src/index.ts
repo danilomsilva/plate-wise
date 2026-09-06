@@ -103,3 +103,56 @@ export interface ResolvedItem {
 export interface ParseResponse {
   items: ResolvedItem[];
 }
+
+export type EntrySource = 'typed' | 'repeat' | 'household';
+
+export interface EntryItem extends ResolvedItem {
+  id: string;
+  food_id?: string;
+}
+
+export interface Entry {
+  id: string;
+  user_id: string;
+  date: string; // YYYY-MM-DD
+  slot: Slot;
+  logged_at: string; // ISO 8601
+  source: EntrySource;
+  copied_from_entry_id?: string;
+  items: EntryItem[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SaveEntryBody {
+  slot: Slot;
+  date: string; // YYYY-MM-DD
+  logged_at: string; // ISO 8601
+  source: EntrySource;
+  copied_from_entry_id?: string;
+  items: ResolvedItem[];
+}
+
+export type UpdateEntryBody = Partial<{
+  slot: Slot;
+  date: string;
+  logged_at: string;
+  items: ResolvedItem[];
+}>;
+
+export interface DayEntries {
+  date: string;
+  entries: Entry[];
+  total_kcal: number;
+}
+
+export interface Suggestion {
+  source_entry_id: string;
+  slot: Slot;
+  label: string;
+  items: ResolvedItem[];
+  total_kcal: number;
+  count: number;
+  logged_by?: string;
+  logged_at?: string;
+}
