@@ -12,6 +12,7 @@ import {
 } from '../lib/entries';
 import { getDayScore } from '../lib/scores';
 import { ApiClientError } from '../lib/api';
+import { SkeletonRows } from '../components/Skeleton';
 import { formatDayLabel, formatKcal, formatTime, roundKcal } from '../lib/format';
 
 const entryKcal = (e: Entry) => e.items.reduce((sum, it) => sum + it.kcal, 0);
@@ -162,7 +163,16 @@ export function DayView() {
         </button>
       </div>
 
-      {error && <p className="mt-4 text-[13px] text-danger">{error}</p>}
+      {error && (
+        <p className="mt-4 text-[13px] text-danger">
+          {error}{' '}
+          <button type="button" onClick={() => void load()} className="underline">
+            Try again
+          </button>
+        </p>
+      )}
+
+      {loading && !error && <SkeletonRows rows={5} />}
 
       {!isEmpty && score && !score.complete && entries.length > 0 && (
         <p className="mt-4 rounded-field bg-raised px-3 py-2 text-[13px] leading-[1.5] text-ink-quiet">
@@ -170,9 +180,11 @@ export function DayView() {
         </p>
       )}
 
-      {isEmpty ? (
+      {!loading && isEmpty && (
         <p className="mt-10 text-[16px] leading-[1.5] text-ink-quiet">Nothing logged this day.</p>
-      ) : (
+      )}
+
+      {!loading && !isEmpty && (
         <>
           <div className="mt-6">
             {SLOTS.map(({ value, label }) => (

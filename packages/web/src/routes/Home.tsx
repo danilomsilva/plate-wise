@@ -5,6 +5,7 @@ import { SLOTS, entryLabel, getDayEntries, toDateKey } from '../lib/entries';
 import { getDayScore, indexRead } from '../lib/scores';
 import { ApiClientError } from '../lib/api';
 import { formatKcal } from '../lib/format';
+import { SkeletonRows } from '../components/Skeleton';
 import { useSession } from '../session/session';
 
 const entryKcal = (e: Entry) => e.items.reduce((sum, it) => sum + it.kcal, 0);
@@ -41,14 +42,18 @@ export function Home() {
 
       {error && <p className="mt-4 text-[13px] text-danger">{error}</p>}
 
-      {nothingLogged ? (
+      {!data && !error && <SkeletonRows rows={5} />}
+
+      {data && nothingLogged && (
         <div className="mt-10 flex flex-col gap-3">
           <p className="text-[20px] leading-[1.4] text-ink">Nothing logged yet today.</p>
           <p className="text-[15px] leading-[1.5] text-ink-quiet">
             The first meal starts your index — there&rsquo;s nothing to show until then.
           </p>
         </div>
-      ) : (
+      )}
+
+      {data && !nothingLogged && (
         <>
           {score && (
             <button

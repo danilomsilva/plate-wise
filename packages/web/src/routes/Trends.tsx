@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { MonthScores, WeekScores } from '@platewise/shared';
 import { ApiClientError } from '../lib/api';
+import { SkeletonRows } from '../components/Skeleton';
 import { getMonthScores, getWeekScores } from '../lib/scores';
 
 type View = 'week' | 'month';
@@ -244,6 +245,10 @@ export function Trends() {
       </div>
 
       {error && <p className="mt-4 text-[13px] text-danger">{error}</p>}
+
+      {!error && ((view === 'week' && !week) || (view === 'month' && !month)) && (
+        <SkeletonRows rows={6} />
+      )}
 
       {view === 'week' && week && <WeekPanel data={week} />}
       {view === 'month' && month && <MonthPanel data={month} />}
