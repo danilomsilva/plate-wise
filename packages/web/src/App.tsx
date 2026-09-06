@@ -8,7 +8,8 @@ import { Home } from './routes/Home';
 import { Trends } from './routes/Trends';
 import { Onboarding } from './routes/Onboarding';
 import { RedirectIfAuthed, RequireAuth, RequireOnboarded } from './routes/guards';
-import { ResetPlaceholder } from './routes/ResetPlaceholder';
+import { ResetConfirm } from './routes/ResetConfirm';
+import { ResetRequest } from './routes/ResetRequest';
 import { Settings } from './routes/Settings';
 import { SignIn } from './routes/SignIn';
 import { SignUp } from './routes/SignUp';
@@ -21,8 +22,11 @@ export default function App() {
         <Route path="/welcome" element={<Welcome />} />
         <Route path="/signin" element={<SignIn />} />
         <Route path="/signup" element={<SignUp />} />
-        <Route path="/reset" element={<ResetPlaceholder />} />
       </Route>
+
+      {/* Reachable signed-out (from the link) or signed-in (from Settings). */}
+      <Route path="/reset" element={<ResetRequest />} />
+      <Route path="/reset/confirm" element={<ResetConfirm />} />
 
       <Route element={<RequireAuth />}>
         <Route path="/onboarding" element={<Onboarding />} />
