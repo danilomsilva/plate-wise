@@ -15,7 +15,7 @@ work is done.
 **This app is built the way one human developer would build it: one concept made
 to work end to end before the next is started.**
 
-- Follow the stages in [`docs/10-implementation-plan.md`](docs/10-implementation-plan.md)
+- Follow the stages in [`docs/11-implementation-plan.md`](docs/11-implementation-plan.md)
   in order. Build only what the current stage calls for.
 - Do **not** scaffold ahead. No empty modules, tables, routes, or screens for
   things a later stage will need.
@@ -50,19 +50,20 @@ The frontend is built and signed off **before any backend code is written**.
   define, retire that handler, and the frontend should not need to change.
 - One concept end to end at a time still applies *within* each phase;
   backtracking is still fine.
-- The plan in [`docs/10-implementation-plan.md`](docs/10-implementation-plan.md)
+- The plan in [`docs/11-implementation-plan.md`](docs/11-implementation-plan.md)
   is split `F0…F8` (frontend) then `B0…B9` (backend), each stage a checklist —
   tick the boxes as you go; the file is the resume point when work stops.
 - The Claude Design mockups live in `design/*.dc.html` (reference — screens are
-  built to match, not generated). `design/TOKENS.md` is the distilled system;
-  read it before building any screen. Pull a missing mockup with DesignSync
-  `get_file` (project `e21ea875-ab65-4784-8c3d-dc4c4e74e8f5`).
+  built to match, not generated). [`docs/10-design.md`](docs/10-design.md) is the
+  engineering contract; `design/TOKENS.md` is the distilled system — read both
+  before building any screen. Pull a missing mockup with DesignSync `get_file`
+  (project `e21ea875-ab65-4784-8c3d-dc4c4e74e8f5`).
 
 ---
 
 ## Working the plan
 
-- Before building any step from `10-implementation-plan.md`, enter **plan mode**
+- Before building any step from `11-implementation-plan.md`, enter **plan mode**
   with a plan **specific to that step**: the files to touch, the concrete
   changes, the actual diffs — never a generic restatement of the checkbox. Keep
   it short. Wait for explicit approval.
@@ -111,7 +112,7 @@ The frontend is built and signed off **before any backend code is written**.
 | Recompute | Synchronous, inline on entry write (affected day + next 13), behind a `ScoreRecomputer` interface |
 | Hosting | Railway — `api`, Postgres, static `web` as separate services; EU (Amsterdam) |
 | Migrations | `drizzle-kit generate` → committed SQL files → `drizzle-kit migrate` on deploy. Never edit a landed migration. |
-| LLM | Google Gemini API (AI Studio), **free tier**. `gemini-2.5-flash` for extraction and macro fallback, called from `api` through a provider adapter; `LLM_PROVIDER` + `LLM_MODEL` in config. Server-side only. Free-tier request content may be used by Google to improve their products, so only the meal text and slot are ever sent — see [`docs/13-security-privacy.md`](docs/13-security-privacy.md). |
+| LLM | Google Gemini API (AI Studio), **free tier**. `gemini-2.5-flash` for extraction and macro fallback, called from `api` through a provider adapter; `LLM_PROVIDER` + `LLM_MODEL` in config. Server-side only. Free-tier request content may be used by Google to improve their products, so only the meal text and slot are ever sent — see [`docs/14-security-privacy.md`](docs/14-security-privacy.md). |
 | Food matching | Normalised-exact string match against `foods`, then Open Food Facts → USDA → LLM fallback |
 | Offline | Out of scope. Graceful failure only; preserve unsent form text on a network error. |
 | Environments | `dev` (local) / `staging` / `production`, each with its own database and secrets. `main` auto-deploys to staging; a `vX.Y.Z` tag deploys to production. |
@@ -127,7 +128,7 @@ features (photo entry, voice, weight tracking, gamification) leak into the build
 ## Non-negotiables
 
 These come from the product and must survive implementation. Each has a test.
-See [`docs/13-security-privacy.md`](docs/13-security-privacy.md).
+See [`docs/14-security-privacy.md`](docs/14-security-privacy.md).
 
 1. Calories are rounded to the nearest 50 in every user-facing figure.
 2. No household data leaks beyond meals — no combined totals, no comparison, no

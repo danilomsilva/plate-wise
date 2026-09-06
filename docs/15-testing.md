@@ -10,7 +10,7 @@
 | Nutrition resolution | Integration tests with Open Food Facts and USDA stubbed | The fall-through order and the write-through cache must hold when a source errors or rate-limits. |
 | API routes | Integration tests against a test database | Auth, authorisation (a user cannot touch another's rows), and the error shape. |
 | Household isolation | Integration tests over a seeded household | A member cannot read another member's entries by date, their scores, or their trends — only the suggestion feed (meal content + `display_name` + time). Ownership transfer on owner leave. Membership cap. |
-| The hard rules | One explicit test each ([security-privacy.md](13-security-privacy.md)) | They must not regress silently. |
+| The hard rules | One explicit test each ([security-privacy.md](14-security-privacy.md)) | They must not regress silently. |
 | web components & flows | Rendered against MSW handlers: the confirm screen's local arithmetic, assumed / estimated marks, rounding to 50, the route guard, the parse → confirm → save flow | In Phase 1 this is the whole app; the confirm screen is the highest-traffic surface. |
 
 ## Principles

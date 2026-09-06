@@ -29,13 +29,13 @@ flowchart LR
 
 | Unit | Package | Responsibility |
 |---|---|---|
-| **web** | `packages/web` | Vite + React + TypeScript SPA. React Router for screens, Tailwind for styling, a typed fetch client plus per-resource hooks for data. Talks only to `api`. Holds no secrets and never calls Gemini, Open Food Facts, or USDA. |
+| **web** | `packages/web` | Vite + React + TypeScript SPA. React Router for screens, Tailwind for styling (tokens from [design.md](10-design.md)), a typed fetch client plus per-resource hooks for data. Talks only to `api`. Holds no secrets and never calls Gemini, Open Food Facts, or USDA. |
 | **api** | `packages/api` | Fastify + TypeScript. Owns authentication, every database access, every external call, and all scoring. The only place the Gemini and USDA keys exist. |
 | **Postgres** | — | Single source of truth. Schema managed by Drizzle migrations. |
 | **shared** | `packages/shared` | TypeScript types only, imported by both `web` and `api`. Mirrors the contracts in [api.md](09-api.md), [llm-extraction.md](07-llm-extraction.md), and [data-model.md](04-data-model.md). Compiled as part of each consumer's build; not deployed on its own. |
 
 > This describes the finished system. It is built frontend-first: through Phase 1
-> ([10-implementation-plan.md](10-implementation-plan.md)) `web` runs entirely
+> ([11-implementation-plan.md](11-implementation-plan.md)) `web` runs entirely
 > against Mock Service Worker (`packages/web/src/mocks/`) — no `api`, no
 > Postgres. `packages/api` is added in Phase 2 and the mocks are retired
 > endpoint by endpoint.
@@ -149,7 +149,7 @@ entry must call it.
 ## Environments
 
 Three isolated environments — `dev` (local), `staging`, `production` — each with
-its own database and secrets. See [deployment.md](12-deployment.md).
+its own database and secrets. See [deployment.md](13-deployment.md).
 
 ## Monitoring
 
