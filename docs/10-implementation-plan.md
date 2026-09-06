@@ -83,12 +83,12 @@ flowchart LR
 - [x] Add `HouseholdSummary` (nullable; returned by `/me`)
 
 **MSW auth backbone**
-- [ ] Add the in-memory mock store module — users map, current session id
-- [ ] Simulate the session cookie in MSW — set on login/signup, cleared on logout, read per request
-- [ ] Handler: `POST /auth/signup`
-- [ ] Handler: `POST /auth/login`
-- [ ] Handler: `POST /auth/logout`
-- [ ] Handlers: `POST /auth/reset` and `POST /auth/reset/confirm` (accept-and-noop with realistic responses)
+- [x] Add the in-memory mock store module — users map, current session id
+- [x] Simulate the session cookie in MSW — set on login/signup, cleared on logout, read per request
+- [x] Handler: `POST /auth/signup`
+- [x] Handler: `POST /auth/login`
+- [x] Handler: `POST /auth/logout`
+- [x] Handlers: `POST /auth/reset` and `POST /auth/reset/confirm` (accept-and-noop with realistic responses)
 
 **MSW profile**
 - [ ] Handler: `GET /me`
