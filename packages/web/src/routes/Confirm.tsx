@@ -1,16 +1,28 @@
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { Plus, X } from 'lucide-react';
-import type { ResolvedItem, Slot } from '@platewise/shared';
+import type { EntrySource, ResolvedItem, Slot } from '@platewise/shared';
 import { ScreenLayout } from '../components/ScreenLayout';
-import { alternativesFor, slotLabel, type FoodOption } from '../lib/entries';
-import { formatKcal, formatTime, round5 } from '../lib/format';
+import { ApiClientError } from '../lib/api';
+import {
+  alternativesFor,
+  saveEntry,
+  slotLabel,
+  toDateKey,
+  updateEntry,
+  type FoodOption,
+} from '../lib/entries';
+import { formatDayLabel, formatKcal, formatTime, round5 } from '../lib/format';
 
 export interface ConfirmState {
   slot: Slot;
-  text: string;
+  text?: string;
   loggedAt: string;
   items: ResolvedItem[];
+  entryId?: string; // set when editing an existing entry
+  date?: string; // YYYY-MM-DD; supplied when editing
+  source?: EntrySource; // 'typed' (default) or 'repeat' for a re-logged suggestion
+  copiedFromEntryId?: string;
 }
 
 interface Rate {
@@ -280,21 +292,73 @@ function AddItemForm({
   );
 }
 
-// F2d: quantity editing (local kcal/macro recompute), remove, add, swap, and
-// Re-describe. Save persists in F3.
+function toResolved(it: EditItem): ResolvedItem {
+  return {
+    name: it.name,
+    quantity: it.quantity,
+    unit: it.unit,
+    kcal: it.kcal,
+    protein_g: it.protein_g,
+    carbs_g: it.carbs_g,
+    fat_g: it.fat_g,
+    nova_group: it.nova_group,
+    nova_source: it.nova_source,
+    food_group: it.food_group,
+    assumed_quantity: it.assumed_quantity,
+    estimated: it.estimated,
+    confidence: it.confidence,
+  };
+}
+
+// Quantity editing (local kcal/macro recompute), remove, add, swap, editable
+// date/time, and Save (POST for a new entry, PATCH when editing an existing one).
 export function Confirm() {
   const navigate = useNavigate();
   const state = useLocation().state as ConfirmState | null;
   const [items, setItems] = useState<EditItem[]>(() =>
     state ? state.items.map(fromResolved) : [],
   );
+  const [date, setDate] = useState(() =>
+    state ? (state.date ?? toDateKey(new Date(state.loggedAt))) : toDateKey(new Date()),
+  );
+  const [time, setTime] = useState(() => formatTime(state ? new Date(state.loggedAt) : new Date()));
+  const [editingWhen, setEditingWhen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   if (!state) return <Navigate to="/add" replace />;
 
-  const { slot, text, loggedAt } = state;
+  const { slot, text, entryId, source, copiedFromEntryId } = state;
+  const editing = Boolean(entryId);
   const total = items.reduce((sum, it) => sum + it.kcal, 0);
   const hasAssumed = items.some((it) => it.assumed_quantity);
   const empty = items.length === 0;
+
+  async function save() {
+    if (empty || saving) return;
+    setSaving(true);
+    setSaveError(null);
+    const logged_at = new Date(`${date}T${time}`).toISOString();
+    const payload = items.map(toResolved);
+    try {
+      if (entryId) {
+        await updateEntry(entryId, { slot, date, logged_at, items: payload });
+      } else {
+        await saveEntry({
+          slot,
+          date,
+          logged_at,
+          source: source ?? 'typed',
+          ...(copiedFromEntryId ? { copied_from_entry_id: copiedFromEntryId } : {}),
+          items: payload,
+        });
+      }
+      navigate(`/day?date=${date}`);
+    } catch (err) {
+      setSaveError(err instanceof ApiClientError ? err.message : 'Could not save. Try again.');
+      setSaving(false);
+    }
+  }
 
   const setQuantity = (key: string, qty: number) =>
     setItems((list) => list.map((it) => (it.key === key ? applyQuantity(it, qty) : it)));
@@ -331,26 +395,62 @@ export function Confirm() {
       onBack={() => navigate('/add')}
       footer={
         <div className="flex flex-col items-center gap-3">
+          {saveError && <p className="text-[13px] text-danger">{saveError}</p>}
           <button
             type="button"
-            disabled={empty}
+            onClick={save}
+            disabled={empty || saving}
             className="flex h-[52px] w-full items-center justify-center rounded-[18px] bg-accent text-[17px] font-semibold text-page transition-colors hover:bg-accent-hover disabled:bg-disabled disabled:text-ink-faint"
           >
-            Save
+            {saving ? 'Saving…' : editing ? 'Save changes' : 'Save'}
           </button>
-          <button type="button" onClick={reDescribe} className="text-[15px] text-accent">
-            Re-describe
-          </button>
+          {!editing && (
+            <button type="button" onClick={reDescribe} className="text-[15px] text-accent">
+              Re-describe
+            </button>
+          )}
         </div>
       }
     >
       <h1 className="text-[27px] font-semibold tracking-[-0.02em] text-ink">{slotLabel(slot)}</h1>
-      <p className="mt-1 font-mono text-[14px] text-ink-muted">
-        Today · {formatTime(new Date(loggedAt))}
-      </p>
-      <p className="mt-2 text-[15px] leading-[1.4] text-ink-quiet text-pretty">
-        &ldquo;{text}&rdquo;
-      </p>
+      {editingWhen ? (
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <input
+            type="date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            aria-label="Entry date"
+            className="rounded-lg border border-hairline bg-raised px-2 py-1 font-mono text-[14px] text-ink outline-none"
+          />
+          <input
+            type="time"
+            value={time}
+            onChange={(e) => setTime(e.target.value)}
+            aria-label="Entry time"
+            className="rounded-lg border border-hairline bg-raised px-2 py-1 font-mono text-[14px] text-ink outline-none"
+          />
+          <button
+            type="button"
+            onClick={() => setEditingWhen(false)}
+            className="text-[14px] text-accent"
+          >
+            Done
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setEditingWhen(true)}
+          className="mt-1 border-b border-dotted border-ink-hint pb-0.5 font-mono text-[14px] text-ink-muted"
+        >
+          {formatDayLabel(date)} · {time}
+        </button>
+      )}
+      {text && (
+        <p className="mt-2 text-[15px] leading-[1.4] text-ink-quiet text-pretty">
+          &ldquo;{text}&rdquo;
+        </p>
+      )}
 
       {empty ? (
         <div className="mt-8 flex flex-col gap-3">

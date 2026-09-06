@@ -196,29 +196,29 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 - [x] Handler: `GET /entries/suggestions?slot=` — own recent + frequent (no household yet)
 
 **Save flow**
-- [ ] Wire the confirm screen "Save" → `POST /entries` → navigate to the day view
-- [ ] Editable entry timestamp on the confirm screen
-- [ ] Editable entry date on the confirm screen (default today)
+- [x] Wire the confirm screen "Save" → `POST /entries` → navigate to the day view
+- [x] Editable entry timestamp on the confirm screen
+- [x] Editable entry date on the confirm screen (default today)
 
 **Day view**
-- [ ] Day view layout — date header with prev/next, slot sections
-- [ ] Render entries grouped by slot
-- [ ] Per-entry summary row — item count, entry kcal (rounded)
-- [ ] Day total, rounded to 50
-- [ ] Open an entry into the confirm screen for editing
-- [ ] Delete an entry from the day view, with confirmation
-- [ ] Empty state for a day with no entries
+- [x] Day view layout — date header with prev/next, slot sections
+- [x] Render entries grouped by slot
+- [x] Per-entry summary row — item count, entry kcal (rounded)
+- [x] Day total, rounded to 50
+- [x] Open an entry into the confirm screen for editing
+- [x] Delete an entry from the day view, with confirmation
+- [x] Empty state for a day with no entries
 
 **Home (calories only)**
-- [ ] Home layout — greeting, today's summary card, an Add button
-- [ ] Today's slot summary — which slots have entries
-- [ ] Today's calorie total, rounded, as the primary figure for now
-- [ ] Add button → Add entry screen
+- [x] Home layout — greeting, today's summary card, an Add button
+- [x] Today's slot summary — which slots have entries
+- [x] Today's calorie total, rounded, as the primary figure for now
+- [x] Add button → Add entry screen
 
 **Quick re-log**
-- [ ] Suggestions list on the Add entry screen, below the text box
-- [ ] Suggestion row — meal summary + kcal
-- [ ] Tapping a suggestion → confirm screen prefilled, no parse call
+- [x] Suggestions list on the Add entry screen, below the text box
+- [x] Suggestion row — meal summary + kcal
+- [x] Tapping a suggestion → confirm screen prefilled, no parse call
 
 *Done when: pick slot → type → confirm → save → see it on Home and Day view; edit and delete work.*
 

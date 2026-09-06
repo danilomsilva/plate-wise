@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import type { Slot } from '@platewise/shared';
+import type { Slot, Suggestion } from '@platewise/shared';
 import { ScreenLayout } from '../components/ScreenLayout';
 import { SlotPicker } from '../components/SlotPicker';
 import { ApiClientError } from '../lib/api';
-import { parseEntry, slotForHour, slotLabel } from '../lib/entries';
-import { formatTime } from '../lib/format';
+import { getSuggestions, parseEntry, slotForHour, slotLabel } from '../lib/entries';
+import { formatKcal, formatTime } from '../lib/format';
 
 const EXAMPLES = ['chicken salad sandwich and an apple', '200g rice, black beans, a fried egg'];
 
@@ -18,8 +18,23 @@ export function AddEntry() {
   const [text, setText] = useState(incoming?.text ?? '');
   const [parsing, setParsing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
 
   const trimmed = text.trim();
+
+  useEffect(() => {
+    let live = true;
+    getSuggestions(slot)
+      .then((list) => {
+        if (live) setSuggestions(list);
+      })
+      .catch(() => {
+        if (live) setSuggestions([]);
+      });
+    return () => {
+      live = false;
+    };
+  }, [slot]);
 
   async function submit() {
     if (!trimmed || parsing) return;
@@ -35,6 +50,19 @@ export function AddEntry() {
       );
       setParsing(false);
     }
+  }
+
+  // A suggestion is confirm-ready — skip the parse call.
+  function reLog(sug: Suggestion) {
+    navigate('/confirm', {
+      state: {
+        slot,
+        loggedAt: new Date().toISOString(),
+        items: sug.items,
+        source: 'repeat',
+        copiedFromEntryId: sug.source_entry_id,
+      },
+    });
   }
 
   if (parsing) {
@@ -93,9 +121,32 @@ export function AddEntry() {
         className="mt-[18px] min-h-24 w-full resize-none rounded-2xl border-[1.5px] border-hairline bg-raised p-4 text-[16px] leading-[1.45] text-ink outline-none placeholder:text-ink-faint focus:border-accent"
       />
 
-      {error ? (
-        <p className="mt-3 text-[13px] text-danger">{error}</p>
-      ) : (
+      {error && <p className="mt-3 text-[13px] text-danger">{error}</p>}
+
+      {!error && suggestions.length > 0 && (
+        <div className="mt-7 flex flex-col gap-2.5">
+          <p className="text-[11px] uppercase tracking-[0.14em] text-ink-muted">
+            Recent for {slotLabel(slot).toLowerCase()}
+          </p>
+          <div className="-mx-7 flex gap-2.5 overflow-x-auto px-7 pb-1">
+            {suggestions.map((sug) => (
+              <button
+                key={sug.source_entry_id}
+                type="button"
+                onClick={() => reLog(sug)}
+                className="flex w-[210px] shrink-0 flex-col gap-1.5 rounded-field border border-hairline bg-raised px-3.5 py-3 text-left"
+              >
+                <span className="line-clamp-2 text-[15px] leading-[1.3] text-ink">{sug.label}</span>
+                <span className="font-mono text-[12px] text-ink-muted">
+                  {formatKcal(sug.total_kcal)} kcal · ×{sug.count}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {!error && suggestions.length === 0 && (
         <div className="mt-7 flex flex-col gap-2.5">
           <p className="text-[11px] uppercase tracking-[0.14em] text-ink-muted">Like this</p>
           {EXAMPLES.map((ex) => (
