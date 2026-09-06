@@ -315,8 +315,8 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 - [x] Handler: `DELETE /household/members/:id`
 
 **MSW suggestions — household**
-- [ ] Extend `GET /entries/suggestions` to include the other member's recent meals
-- [ ] Tag each household suggestion with `logged_by` and `logged_at`
+- [x] Extend `GET /entries/suggestions` to include the other member's recent meals
+- [x] Tag each household suggestion with `logged_by` and `logged_at`
 
 **Settings — household**
 - [x] "No household" state with a Create action
@@ -329,13 +329,13 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 - [x] Pending-invite prompt for an invitee, with accept / decline
 
 **Add entry — household suggestions**
-- [ ] Show household suggestions alongside own, labelled "from &lt;name&gt;"
-- [ ] Tapping one → confirm screen prefilled from that meal
-- [ ] Adding a new item to a prefilled household meal triggers a parse for that item only
-- [ ] Saving sets `source = household` and `copied_from_entry_id`
+- [x] Show household suggestions alongside own, labelled "from &lt;name&gt;"
+- [x] Tapping one → confirm screen prefilled from that meal
+- [x] Adding a new item to a prefilled household meal triggers a parse for that item only
+- [x] Saving sets `source = household` and `copied_from_entry_id`
 
 **Isolation check**
-- [ ] Confirm no mock household endpoint returns another member's totals, index, or trends
+- [x] Confirm no mock household endpoint returns another member's totals, index, or trends
 
 *Done when: two mock members — one logs a dinner, the other adjusts it from a suggestion and saves it as their own.*
 

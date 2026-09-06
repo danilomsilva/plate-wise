@@ -6,6 +6,7 @@ import { ScreenLayout } from '../components/ScreenLayout';
 import { ApiClientError } from '../lib/api';
 import {
   alternativesFor,
+  parseEntry,
   saveEntry,
   slotLabel,
   toDateKey,
@@ -213,20 +214,40 @@ function ItemRow({ item, onQuantity, onSwap, onRemove }: ItemRowProps) {
 
 function AddItemForm({
   onAdd,
+  onResolve,
 }: {
   onAdd: (name: string, quantity: number, unit: 'g' | 'ml') => void;
+  // When set (prefilled from a suggestion), a new item is parsed for resolution
+  // instead of entering the list uncounted.
+  onResolve?: (text: string) => Promise<boolean>;
 }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [qty, setQty] = useState('');
   const [unit, setUnit] = useState<'g' | 'ml'>('g');
+  const [working, setWorking] = useState(false);
 
   const reset = () => {
     setName('');
     setQty('');
     setUnit('g');
+    setWorking(false);
     setOpen(false);
   };
+
+  async function submit(trimmed: string, amount: number) {
+    if (onResolve) {
+      setWorking(true);
+      const ok = await onResolve(`${amount}${unit} ${trimmed}`);
+      if (ok) {
+        reset();
+        return;
+      }
+      setWorking(false);
+    }
+    onAdd(trimmed, amount, unit);
+    reset();
+  }
 
   if (!open) {
     return (
@@ -275,14 +296,11 @@ function AddItemForm({
       <div className="flex gap-3">
         <button
           type="button"
-          disabled={!valid}
-          onClick={() => {
-            onAdd(name.trim(), n, unit);
-            reset();
-          }}
+          disabled={!valid || working}
+          onClick={() => void submit(name.trim(), n)}
           className="text-[15px] font-semibold text-accent disabled:text-ink-faint"
         >
-          Add
+          {working ? 'Adding…' : 'Add'}
         </button>
         <button type="button" onClick={reset} className="text-[15px] text-ink-quiet">
           Cancel
@@ -388,6 +406,24 @@ export function Confirm() {
       },
     ]);
 
+  const addResolved = (resolved: ResolvedItem[]) =>
+    setItems((list) => [...list, ...resolved.map(fromResolved)]);
+
+  // Prefilled from a suggestion: resolve a newly added item via the parser
+  // rather than letting it enter the list uncounted.
+  const resolveNewItem = copiedFromEntryId
+    ? async (itemText: string): Promise<boolean> => {
+        try {
+          const res = await parseEntry({ slot, text: itemText });
+          if (res.items.length === 0) return false;
+          addResolved(res.items);
+          return true;
+        } catch {
+          return false;
+        }
+      }
+    : undefined;
+
   const reDescribe = () => navigate('/add', { state: { text, slot } });
 
   return (
@@ -460,7 +496,7 @@ export function Confirm() {
           <p className="text-[15px] leading-[1.5] text-ink-quiet">
             Re-describe the meal, or add the items yourself.
           </p>
-          <AddItemForm onAdd={add} />
+          <AddItemForm onAdd={add} onResolve={resolveNewItem} />
         </div>
       ) : (
         <>
@@ -476,7 +512,7 @@ export function Confirm() {
             ))}
           </ul>
 
-          <AddItemForm onAdd={add} />
+          <AddItemForm onAdd={add} onResolve={resolveNewItem} />
 
           {hasAssumed && (
             <p className="mt-4 text-[13px] leading-[1.5] text-ink-quiet">

@@ -59,7 +59,7 @@ export function AddEntry() {
         slot,
         loggedAt: new Date().toISOString(),
         items: sug.items,
-        source: 'repeat',
+        source: sug.logged_by ? 'household' : 'repeat',
         copiedFromEntryId: sug.source_entry_id,
       },
     });
@@ -138,7 +138,8 @@ export function AddEntry() {
               >
                 <span className="line-clamp-2 text-[15px] leading-[1.3] text-ink">{sug.label}</span>
                 <span className="font-mono text-[12px] text-ink-muted">
-                  {formatKcal(sug.total_kcal)} kcal · ×{sug.count}
+                  {formatKcal(sug.total_kcal)} kcal
+                  {sug.logged_by ? ` · from ${sug.logged_by}` : ` · ×${sug.count}`}
                 </span>
               </button>
             ))}

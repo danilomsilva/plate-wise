@@ -367,7 +367,7 @@ export const entriesHandlers = [
       const rank = (r: { entry: Entry; count: number }) =>
         r.count + (now - Date.parse(r.entry.logged_at) < 3 * 86_400_000 ? 0.5 : 0);
 
-      const suggestions: Suggestion[] = [...byLabel.values()]
+      const own: Suggestion[] = [...byLabel.values()]
         .sort((a, b) => rank(b) - rank(a) || b.entry.logged_at.localeCompare(a.entry.logged_at))
         .slice(0, SUGGESTIONS_MAX)
         .map(({ entry, count }) => ({
@@ -378,7 +378,40 @@ export const entriesHandlers = [
           total_kcal: entryKcal(entry),
           count,
         }));
-      return HttpResponse.json<Suggestion[]>(suggestions);
+
+      // Meals other household members logged recently — the only cross-member
+      // data shared: an item list + who/when, never their totals or index.
+      const HOUSEHOLD_LOOKBACK_DAYS = 14;
+      const cutoff = now - HOUSEHOLD_LOOKBACK_DAYS * 86_400_000;
+      const household = db.householdOf(user.profile.id);
+      const ownLabels = new Set(own.map((s) => s.label.toLowerCase()));
+      const householdSuggestions: Suggestion[] = [];
+      if (household) {
+        for (const memberId of household.members.map((m) => m.user_id)) {
+          if (memberId === user.profile.id) continue;
+          const name = db.userById(memberId)?.profile.display_name ?? 'Member';
+          for (const entry of db.userEntries(memberId)) {
+            if (slot && entry.slot !== slot) continue;
+            if (Date.parse(entry.logged_at) < cutoff) continue;
+            const label = mealLabel(entry.items);
+            if (ownLabels.has(label.toLowerCase())) continue;
+            if (householdSuggestions.some((s) => s.source_entry_id === entry.id)) continue;
+            householdSuggestions.push({
+              source_entry_id: entry.id,
+              slot: entry.slot,
+              label,
+              items: entry.items.map(stripItem),
+              total_kcal: entryKcal(entry),
+              count: 1,
+              logged_by: name,
+              logged_at: entry.logged_at,
+            });
+          }
+        }
+      }
+      householdSuggestions.sort((a, b) => (b.logged_at ?? '').localeCompare(a.logged_at ?? ''));
+
+      return HttpResponse.json<Suggestion[]>([...own, ...householdSuggestions.slice(0, 4)]);
     },
   ),
 
