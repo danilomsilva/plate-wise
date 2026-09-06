@@ -3,6 +3,12 @@
 The contract between `web` and `api`. All paths sit under one base URL. All
 request and response bodies are JSON. Types mirror `packages/shared`.
 
+**Frozen at the end of Phase 1.** The MSW handlers in `packages/web/src/mocks/`
+implement every route below against the `packages/shared` types. Phase 2 builds
+each endpoint to this shape and retires the matching handler; the frontend does
+not change. Any change here now is a deliberate contract revision — shared type,
+handler (or real route), and this doc move together.
+
 ## Conventions
 
 - **Auth:** a session cookie — `httpOnly`, `Secure`, `SameSite=Lax`. Set on

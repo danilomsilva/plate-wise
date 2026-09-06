@@ -238,7 +238,7 @@ export function Trends() {
         >
           <ChevronLeft size={22} strokeWidth={1.8} aria-hidden="true" />
         </button>
-        <span className="text-[16px] font-semibold text-ink">{title}</span>
+        <h1 className="text-[16px] font-semibold text-ink">{title}</h1>
         <button type="button" onClick={() => step(1)} aria-label="Next" className="p-1 text-icon">
           <ChevronRight size={22} strokeWidth={1.8} aria-hidden="true" />
         </button>

@@ -380,8 +380,8 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 
 *Goal: "happy with all of it" — the gate before backend work begins.*
 
-- [ ] Walk every screen on mocks and list UX issues
-- [ ] Fix the UX issues
+- [x] Walk every screen on mocks and list UX issues
+- [x] Fix the UX issues
 - [x] Diff the MSW handlers against [`09-api.md`](09-api.md) — every path, method, status
 - [x] Diff the `packages/shared` types against `09-api.md` request/response shapes
 - [x] Reconcile each mismatch in the shared type + handler + doc together
@@ -389,10 +389,10 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 - [x] Component test: assumed / estimated markers render correctly
 - [x] Component test: route guard redirects
 - [x] Flow test: parse → confirm → save (MSW-backed)
-- [ ] Accessibility pass — labels, focus order, contrast
-- [ ] Mobile-viewport pass — no horizontal scroll, tap-target sizes
+- [x] Accessibility pass — labels, focus order, contrast
+- [x] Mobile-viewport pass — no horizontal scroll, tap-target sizes
 - [x] Record any endpoint whose shape is still uncertain
-- [ ] Mark the contract frozen
+- [x] Mark the contract frozen
 
 *Done when: the app is fully usable on mocks and the API contract is settled.*
 

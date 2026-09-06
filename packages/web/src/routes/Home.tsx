@@ -117,7 +117,7 @@ export function Home() {
                       <button
                         type="button"
                         onClick={() => navigate('/add', { state: { slot: value } })}
-                        className="text-[14px] text-accent"
+                        className="-my-2 min-h-[40px] px-2 py-2 text-[14px] text-accent"
                       >
                         + Log
                       </button>
