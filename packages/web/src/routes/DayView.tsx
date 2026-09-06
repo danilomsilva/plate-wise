@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import type { DayEntries, Entry, Slot } from '@platewise/shared';
+import type { DailyScore, DayEntries, Entry, Slot } from '@platewise/shared';
 import {
   SLOTS,
   deleteEntry,
@@ -10,6 +10,7 @@ import {
   shiftDateKey,
   toDateKey,
 } from '../lib/entries';
+import { getDayScore } from '../lib/scores';
 import { ApiClientError } from '../lib/api';
 import { formatDayLabel, formatKcal, formatTime, roundKcal } from '../lib/format';
 
@@ -94,6 +95,7 @@ export function DayView() {
   const date = params.get('date') ?? toDateKey(new Date());
 
   const [data, setData] = useState<DayEntries | null>(null);
+  const [score, setScore] = useState<DailyScore | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -101,7 +103,9 @@ export function DayView() {
     setLoading(true);
     setError(null);
     try {
-      setData(await getDayEntries(date));
+      const [day, dayScore] = await Promise.all([getDayEntries(date), getDayScore(date)]);
+      setData(day);
+      setScore(dayScore.score);
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Could not load this day.');
     } finally {
@@ -159,6 +163,12 @@ export function DayView() {
       </div>
 
       {error && <p className="mt-4 text-[13px] text-danger">{error}</p>}
+
+      {!isEmpty && score && !score.complete && entries.length > 0 && (
+        <p className="mt-4 rounded-field bg-raised px-3 py-2 text-[13px] leading-[1.5] text-ink-quiet">
+          Not scored — a day needs at least two meals and about half a typical day&rsquo;s calories.
+        </p>
+      )}
 
       {isEmpty ? (
         <p className="mt-10 text-[16px] leading-[1.5] text-ink-quiet">Nothing logged this day.</p>

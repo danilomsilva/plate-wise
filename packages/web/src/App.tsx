@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
 import { AddEntry } from './routes/AddEntry';
+import { Breakdown } from './routes/Breakdown';
 import { Confirm } from './routes/Confirm';
 import { DayView } from './routes/DayView';
 import { Home } from './routes/Home';
@@ -27,6 +28,7 @@ export default function App() {
         <Route element={<RequireOnboarded />}>
           <Route path="/add" element={<AddEntry />} />
           <Route path="/confirm" element={<Confirm />} />
+          <Route path="/breakdown" element={<Breakdown />} />
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
             <Route path="/day" element={<DayView />} />
