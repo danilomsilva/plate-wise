@@ -53,6 +53,10 @@ The frontend is built and signed off **before any backend code is written**.
 - The plan in [`docs/10-implementation-plan.md`](docs/10-implementation-plan.md)
   is split `F0…F8` (frontend) then `B0…B9` (backend), each stage a checklist —
   tick the boxes as you go; the file is the resume point when work stops.
+- The Claude Design mockups live in `design/*.dc.html` (reference — screens are
+  built to match, not generated). `design/TOKENS.md` is the distilled system;
+  read it before building any screen. Pull a missing mockup with DesignSync
+  `get_file` (project `e21ea875-ab65-4784-8c3d-dc4c4e74e8f5`).
 
 ---
 
