@@ -49,3 +49,16 @@ export interface MeResponse {
   profile: Profile;
   household: HouseholdSummary | null;
 }
+
+export type UpdateProfileBody = Partial<
+  Pick<
+    Profile,
+    | 'display_name'
+    | 'date_of_birth'
+    | 'sex_at_birth'
+    | 'height_cm'
+    | 'weight_kg'
+    | 'activity_level'
+    | 'timezone'
+  >
+>;
