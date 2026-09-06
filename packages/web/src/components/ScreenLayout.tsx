@@ -3,18 +3,29 @@ import { ChevronLeft } from 'lucide-react';
 
 interface ScreenLayoutProps {
   onBack?: () => void;
+  headerRight?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
 }
 
-export function ScreenLayout({ onBack, footer, children }: ScreenLayoutProps) {
+export function ScreenLayout({ onBack, headerRight, footer, children }: ScreenLayoutProps) {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-page">
-      {onBack && (
-        <div className="px-5 pt-4">
-          <button type="button" onClick={onBack} aria-label="Back" className="-ml-1 p-1 text-icon">
-            <ChevronLeft size={22} strokeWidth={1.8} aria-hidden="true" />
-          </button>
+      {(onBack || headerRight) && (
+        <div className="flex items-center justify-between px-5 pt-4">
+          {onBack ? (
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label="Back"
+              className="-ml-1 p-1 text-icon"
+            >
+              <ChevronLeft size={22} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+          ) : (
+            <span />
+          )}
+          {headerRight}
         </div>
       )}
       <main className="flex flex-1 flex-col px-7 pt-6">{children}</main>

@@ -108,8 +108,11 @@ Welcome (first-visit) screen the design front-doors with, plus `/reset` and
 - [x] Sign up screen — email + password + confirm, with validation
 - [x] Sign up — call `POST /auth/signup`, then route into onboarding
 
-**Onboarding (one field group per step so each is reviewable)**
-- [ ] Onboarding shell — multi-step form frame with progress and back/next
+**Onboarding (one field group per step so each is reviewable)** — built to
+`design/Onboarding.dc.html`; split 5a shell → 5b field steps → 5c submit +
+estimate reveal. Added a "display name" step (mockup has none but `Profile`
+needs it); dropped the mockup's step-7 partner invite (households → Settings).
+- [x] Onboarding shell — multi-step form frame with progress and back/next
 - [ ] Step: display name
 - [ ] Step: date of birth
 - [ ] Step: sex at birth, with the copy explaining why it is asked
