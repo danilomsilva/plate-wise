@@ -61,11 +61,11 @@ flowchart LR
 - [x] Build the base layout shell — app frame with a header slot, a main content slot, and a bottom-nav slot (no nav items yet)
 
 **Fetch client + MSW**
-- [ ] Add the typed `apiClient` — targets `/api`, returns parsed JSON or throws the shared error shape
-- [ ] Install MSW; generate the worker; add `src/mocks/browser.ts` and an empty `src/mocks/handlers.ts`
-- [ ] Start MSW from `main.tsx` when `VITE_USE_MOCKS` is on, and log that it is active
-- [ ] Add a `GET /api/health` MSW handler returning a `Health` payload
-- [ ] Add a `useHealth` hook and render its value on the placeholder route
+- [x] Add the typed `apiClient` — targets `/api`, returns parsed JSON or throws the shared error shape
+- [x] Install MSW; generate the worker; add `src/mocks/browser.ts` and an empty `src/mocks/handlers.ts`
+- [x] Start MSW from `main.tsx` when `VITE_USE_MOCKS` is on, and log that it is active
+- [x] Add a `GET /api/health` MSW handler returning a `Health` payload
+- [x] Add a `useHealth` hook and render its value on the placeholder route
 
 **Observability**
 - [ ] Initialise Sentry in `web`, tagged with `APP_ENV`; confirm an error is captured in dev

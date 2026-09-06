@@ -20,8 +20,14 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^4",
+    "msw": "^2.15.0",
     "tailwindcss": "^4",
     "vite": "^7",
     "vite-tsconfig-paths": "^5"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
   }
 }

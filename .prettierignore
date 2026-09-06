@@ -1,3 +1,4 @@
 # Markdown is authored by hand (wrapping, mermaid, tables) — not Prettier-managed
 *.md
 package-lock.json
+**/mockServiceWorker.js
