@@ -47,8 +47,8 @@ flowchart LR
 - [x] Add the CI workflow: `lint`, `typecheck`, `test` on every push
 
 **`packages/shared`**
-- [ ] Create `packages/shared` with its `package.json` and a `tsconfig.json` that extends the base (source-only, no build step)
-- [ ] Add a `Health` type and export it from the package entry point
+- [x] Create `packages/shared` with its `package.json` and a `tsconfig.json` that extends the base (source-only, no build step)
+- [x] Add a `Health` type and export it from the package entry point
 
 **`packages/web` scaffold**
 - [ ] Scaffold `packages/web` with Vite + React + TypeScript

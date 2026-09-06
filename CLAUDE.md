@@ -58,12 +58,16 @@ The frontend is built and signed off **before any backend code is written**.
 
 ## Working the plan
 
-- Before building any step from `10-implementation-plan.md`, enter **plan mode**.
-- The plan must be **specific to that step**: the files to touch, the concrete
-  changes, and the actual diffs — never a generic restatement of the checkbox.
-- Keep the plan short. Wait for explicit approval. Build only what was approved,
-  then stop.
-- One checkbox at a time (or a tight group of directly related ones).
+- Before building any step from `10-implementation-plan.md`, enter **plan mode**
+  with a plan **specific to that step**: the files to touch, the concrete
+  changes, the actual diffs — never a generic restatement of the checkbox. Keep
+  it short. Wait for explicit approval.
+- Build only what was approved. One checkbox at a time, or a tight group of
+  directly related ones.
+- When it's done: tick the boxes in the plan file, then **ask permission before
+  committing and pushing**.
+- After pushing, watch CI. Report when it is green (or paste the failures), then
+  ask whether to move to the next item. Never start the next item unprompted.
 
 ---
 
