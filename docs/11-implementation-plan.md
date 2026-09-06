@@ -344,11 +344,11 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 *Goal: the edges — every screen's error / empty / offline state, and account deletion.*
 
 **Settings — full**
-- [ ] Full profile edit form (all onboarding fields), wired to `PATCH /me`
-- [ ] Show that editing an energy field changes `maintenance_kcal` (mock recompute)
-- [ ] Units toggle — metric / imperial display
-- [ ] Sign-out action
-- [ ] Account-deletion entry point with a confirmation dialog
+- [x] Full profile edit form (all onboarding fields), wired to `PATCH /me`
+- [x] Show that editing an energy field changes `maintenance_kcal` (mock recompute)
+- [x] Units toggle — metric / imperial display
+- [x] Sign-out action
+- [x] Account-deletion entry point with a confirmation dialog
 
 **Empty states (one per screen)**
 - [ ] Home — nothing logged today
