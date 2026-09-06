@@ -54,6 +54,16 @@ export const getSuggestions = (slot: Slot): Promise<Suggestion[]> =>
 export const toDateKey = (d: Date): string =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
+/** Shift a YYYY-MM-DD key by whole days. */
+export const shiftDateKey = (key: string, days: number): string => {
+  const d = new Date(`${key}T00:00:00`);
+  d.setDate(d.getDate() + days);
+  return toDateKey(d);
+};
+
+export const entryLabel = (items: { name: string }[]): string =>
+  items.map((i) => i.name).join(', ');
+
 export interface FoodOption {
   name: string;
   quantity: number;
