@@ -6,6 +6,7 @@ import * as Sentry from '@sentry/react';
 import App from './App';
 import { initSentry } from './lib/sentry';
 import { startMocks } from './mocks/start';
+import { SessionProvider } from './session/session';
 
 initSentry();
 
@@ -14,7 +15,9 @@ void startMocks().then(() => {
     <StrictMode>
       <Sentry.ErrorBoundary fallback={<p>Something went wrong.</p>}>
         <BrowserRouter>
-          <App />
+          <SessionProvider>
+            <App />
+          </SessionProvider>
         </BrowserRouter>
       </Sentry.ErrorBoundary>
     </StrictMode>,

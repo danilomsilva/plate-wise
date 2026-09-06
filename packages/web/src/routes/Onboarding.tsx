@@ -6,6 +6,7 @@ import { ProgressDots } from '../components/ProgressDots';
 import { ScreenLayout } from '../components/ScreenLayout';
 import { ApiClientError } from '../lib/api';
 import { updateProfile } from '../lib/profile';
+import { useSession } from '../session/session';
 import { ACTIVITY_LEVELS, ActivityStep } from './onboarding/ActivityStep';
 import { DobStep } from './onboarding/DobStep';
 import { EstimateReveal } from './onboarding/EstimateReveal';
@@ -30,6 +31,7 @@ function ageFromIso(iso: string): number | null {
 
 export function Onboarding() {
   const navigate = useNavigate();
+  const session = useSession();
   const [step, setStep] = useState(0);
 
   const [displayName, setDisplayName] = useState('');
@@ -74,6 +76,7 @@ export function Onboarding() {
         activity_level: ACTIVITY_LEVELS[activityIndex]?.level ?? 'moderate',
         timezone: TIMEZONE,
       });
+      session.set(res);
       setMaintenanceKcal(res.profile.maintenance_kcal);
     } catch (err) {
       setSubmitError(err instanceof ApiClientError ? err.message : 'Something went wrong.');
