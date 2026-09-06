@@ -5,3 +5,6 @@ package-lock.json
 
 # Claude Design mockups — mirrored verbatim, not our code
 design/
+
+# drizzle-kit output — generated SQL + journal, not Prettier-managed
+**/drizzle/
