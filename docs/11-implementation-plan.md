@@ -100,11 +100,13 @@ flowchart LR
 - [x] Handler: `GET /me`
 - [x] Handler: `PATCH /me` — merge fields, echo back, return a placeholder `maintenance_kcal`
 
-**Auth screens**
-- [ ] Sign in screen — email + password fields with client-side validation
-- [ ] Sign in — call `POST /auth/login`, show error responses inline
-- [ ] Sign up screen — email + password + confirm, with validation
-- [ ] Sign up — call `POST /auth/signup`, then route into onboarding
+**Auth screens** — built to `design/Sign In and Sign Up.dc.html`; also added the
+Welcome (first-visit) screen the design front-doors with, plus `/reset` and
+`/onboarding` placeholders for later groups.
+- [x] Sign in screen — email + password fields with client-side validation
+- [x] Sign in — call `POST /auth/login`, show error responses inline
+- [x] Sign up screen — email + password + confirm, with validation
+- [x] Sign up — call `POST /auth/signup`, then route into onboarding
 
 **Onboarding (one field group per step so each is reviewable)**
 - [ ] Onboarding shell — multi-step form frame with progress and back/next

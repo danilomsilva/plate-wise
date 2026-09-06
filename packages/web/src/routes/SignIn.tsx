@@ -1,22 +1,25 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { Button } from '../components/Button';
+import { ScreenLayout } from '../components/ScreenLayout';
 import { TextField } from '../components/TextField';
 import { ApiClientError } from '../lib/api';
 import { login } from '../lib/auth';
 import { isEmail } from '../lib/validation';
 
+type Errors = { email?: string; password?: string };
+
 export function SignIn() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const next: typeof errors = {};
+    const next: Errors = {};
     if (!isEmail(email)) next.email = 'Enter a valid email address.';
     if (!password) next.password = 'Enter your password.';
     setErrors(next);
@@ -35,33 +38,41 @@ export function SignIn() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
-      <TextField
-        label="Email"
-        type="email"
-        autoComplete="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        error={errors.email}
-      />
-      <TextField
-        label="Password"
-        type="password"
-        autoComplete="current-password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        error={errors.password}
-      />
-      {formError && <p className="text-sm text-red-600">{formError}</p>}
-      <Button type="submit" className="w-full" disabled={submitting}>
-        {submitting ? 'Signing in…' : 'Sign in'}
-      </Button>
-      <p className="text-sm text-slate-600">
-        New here?{' '}
-        <Link to="/signup" className="font-medium text-emerald-700">
-          Create an account
-        </Link>
-      </p>
-    </form>
+    <ScreenLayout
+      onBack={() => navigate('/welcome')}
+      footer={
+        <Button type="submit" form="signin-form" disabled={submitting}>
+          {submitting ? 'Signing in…' : 'Sign in'}
+        </Button>
+      }
+    >
+      <h1 className="text-[26px] font-semibold tracking-[-0.015em] text-ink">Sign in</h1>
+      <form id="signin-form" onSubmit={onSubmit} noValidate className="mt-6 flex flex-col gap-3">
+        <TextField
+          label="Email address"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={errors.email}
+        />
+        <TextField
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={errors.password}
+        />
+        <button
+          type="button"
+          onClick={() => navigate('/reset')}
+          className="mt-3.5 self-start text-sm text-accent"
+        >
+          Forgot password?
+        </button>
+        {formError && <p className="text-[13px] text-danger">{formError}</p>}
+      </form>
+    </ScreenLayout>
   );
 }
