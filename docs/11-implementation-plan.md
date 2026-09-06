@@ -408,10 +408,10 @@ the matching MSW handlers. The Phase 1 screens should not change.
 *Goal: `web` (MSW off) renders a value from real Fastify + Postgres.*
 
 **`packages/api` scaffold**
-- [ ] Add `packages/api` to the workspace — `package.json`, `tsconfig.json` extending the base
-- [ ] Fastify bootstrap with a `GET /health` route
-- [ ] Error-shape plugin — every error serialised as `{ error: { code, message, details } }`
-- [ ] Resolve `packages/shared` in `api` via the path alias
+- [x] Add `packages/api` to the workspace — `package.json`, `tsconfig.json` extending the base
+- [x] Fastify bootstrap with a `GET /health` route
+- [x] Error-shape plugin — every error serialised as `{ error: { code, message, details } }`
+- [x] Resolve `packages/shared` in `api` via the path alias
 
 **Database**
 - [ ] Add `docker-compose.yml` with a Postgres 16 service
