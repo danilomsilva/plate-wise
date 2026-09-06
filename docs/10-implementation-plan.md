@@ -68,7 +68,7 @@ flowchart LR
 - [x] Add a `useHealth` hook and render its value on the placeholder route
 
 **Observability**
-- [ ] Initialise Sentry in `web`, tagged with `APP_ENV`; confirm an error is captured in dev
+- [x] Initialise Sentry in `web`, tagged with `APP_ENV`; confirm an error is captured in dev
 
 *Done when: `npm run dev --workspace=packages/web` serves the app and the health value shown came through MSW.*
 

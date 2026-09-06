@@ -43,6 +43,10 @@ key with a blank or safe default and is committed.
 | `SENTRY_DSN` | Leave blank locally to disable Sentry. |
 | `APP_ENV` | `dev` locally. Tags Sentry and selects the config profile. |
 
+The `web` client can only read `VITE_`-prefixed vars, so in Phase 1 it uses
+`VITE_SENTRY_DSN` and `VITE_APP_ENV` (both optional; blank disables Sentry). The
+`api` package uses the unprefixed names above.
+
 ## Running
 
 **Phase 1** — frontend only, MSW serving `/api`:
