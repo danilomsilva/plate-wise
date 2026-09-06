@@ -351,23 +351,23 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 - [x] Account-deletion entry point with a confirmation dialog
 
 **Empty states (one per screen)**
-- [ ] Home — nothing logged today
-- [ ] Day view — empty day
-- [ ] Week / month — not enough data
-- [ ] Suggestions — none yet
-- [ ] Household — no household
+- [x] Home — nothing logged today
+- [x] Day view — empty day
+- [x] Week / month — not enough data
+- [x] Suggestions — none yet
+- [x] Household — no household
 
 **Loading states**
-- [ ] Skeleton for Home
-- [ ] Skeleton for Day view
-- [ ] Skeleton for history
-- [ ] Disabled/spinner state for parse and save
+- [x] Skeleton for Home
+- [x] Skeleton for Day view
+- [x] Skeleton for history
+- [x] Disabled/spinner state for parse and save
 
 **Offline / failure states**
-- [ ] Global "you're offline" banner when a request fails with no network
-- [ ] Parse failure keeps the typed text
-- [ ] Save failure keeps the confirm screen state
-- [ ] Retry affordance where safe
+- [x] Global "you're offline" banner when a request fails with no network
+- [x] Parse failure keeps the typed text
+- [x] Save failure keeps the confirm screen state
+- [x] Retry affordance where safe
 
 **Reset & deletion flows**
 - [x] Password-reset request screen → `POST /auth/reset`
