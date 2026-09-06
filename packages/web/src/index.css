@@ -23,6 +23,9 @@
   --color-keypad-tray: #efeae0;
   --color-keypad-key-muted: #e9e3d8;
 
+  --color-destructive: #a0453a;
+  --color-ink-hint: #beb7a7;
+
   --radius-field: 14px;
 }
 

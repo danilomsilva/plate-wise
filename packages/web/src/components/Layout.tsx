@@ -1,13 +1,37 @@
-import { Outlet } from 'react-router';
+import { House, Settings } from 'lucide-react';
+import { NavLink, Outlet } from 'react-router';
+
+const NAV = [
+  { to: '/', label: 'Home', Icon: House },
+  { to: '/settings', label: 'Settings', Icon: Settings },
+] as const;
 
 export function Layout() {
   return (
-    <div className="flex min-h-dvh flex-col bg-page text-ink">
-      <header className="border-b border-hairline px-4 py-3 font-semibold">Platewise</header>
-      <main className="flex-1 px-4 py-4">
+    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-page text-ink">
+      <main className="flex-1 px-6 pt-6">
         <Outlet />
       </main>
-      <nav className="border-t border-hairline px-4 py-3" aria-label="Primary" />
+      <nav
+        className="flex justify-around border-t border-hairline-soft bg-raised py-2"
+        aria-label="Primary"
+      >
+        {NAV.map(({ to, label, Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end
+            className={({ isActive }) =>
+              `flex flex-col items-center gap-0.5 px-4 py-1 text-[11px] ${
+                isActive ? 'text-accent' : 'text-ink-muted'
+              }`
+            }
+          >
+            <Icon size={22} aria-hidden="true" />
+            {label}
+          </NavLink>
+        ))}
+      </nav>
     </div>
   );
 }
