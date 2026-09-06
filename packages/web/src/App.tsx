@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
+import { AddEntry } from './routes/AddEntry';
+import { Confirm } from './routes/Confirm';
 import { Home } from './routes/Home';
 import { Onboarding } from './routes/Onboarding';
 import { RedirectIfAuthed, RequireAuth, RequireOnboarded } from './routes/guards';
@@ -22,6 +24,8 @@ export default function App() {
       <Route element={<RequireAuth />}>
         <Route path="/onboarding" element={<Onboarding />} />
         <Route element={<RequireOnboarded />}>
+          <Route path="/add" element={<AddEntry />} />
+          <Route path="/confirm" element={<Confirm />} />
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
             <Route path="/settings" element={<Settings />} />
