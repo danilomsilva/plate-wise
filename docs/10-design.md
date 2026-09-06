@@ -38,6 +38,14 @@ component; add a token if one is missing.
 - `font-mono` (IBM Plex Mono) — **figures only**: dates, cm/kg, kcal, the index
   numeral, food-row calories.
 
+## Icons
+
+Icons come from **Lucide** (`lucide-react`), imported one per file:
+`import { ChevronLeft } from 'lucide-react'`. Size and weight via props
+(`size={22} strokeWidth={1.8}`), colour via `className` (`text-icon`,
+`text-accent`, …) since Lucide renders `currentColor`. Stroke style matches the
+mockups' thin line-icons. **No hand-written inline `<svg>`** in app code.
+
 ## Shared components
 
 Live in `packages/web/src/components/`. Each maps to a spec in

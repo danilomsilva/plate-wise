@@ -108,7 +108,7 @@ The frontend is built and signed off **before any backend code is written**.
 | API framework | Fastify |
 | Auth | Session cookies (opaque id, `httpOnly`/`Secure`/`SameSite=Lax`), `sessions` table in Postgres. No JWT. |
 | Repo | Monorepo, npm workspaces — `packages/web`, `packages/api`, `packages/shared` (shared = source-only TS, no build/publish) |
-| Frontend | Vite + React + TS, React Router, Tailwind, a typed fetch client + per-resource hooks. **No TanStack Query.** **MSW** mocks the API through all of Phase 1 (dev + frontend tests). |
+| Frontend | Vite + React + TS, React Router, Tailwind, a typed fetch client + per-resource hooks. **No TanStack Query.** **MSW** mocks the API through all of Phase 1 (dev + frontend tests). Icons: **Lucide** (`lucide-react`), imported per-icon — no hand-written inline SVG. |
 | Recompute | Synchronous, inline on entry write (affected day + next 13), behind a `ScoreRecomputer` interface |
 | Hosting | Railway — `api`, Postgres, static `web` as separate services; EU (Amsterdam) |
 | Migrations | `drizzle-kit generate` → committed SQL files → `drizzle-kit migrate` on deploy. Never edit a landed migration. |

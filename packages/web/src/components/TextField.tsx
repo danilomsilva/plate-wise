@@ -8,15 +8,18 @@ interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 export function TextField({ label, error, id, ...rest }: TextFieldProps) {
   const fieldId = id ?? label.toLowerCase().replace(/\s+/g, '-');
   return (
-    <label htmlFor={fieldId} className="block">
-      <span className="mb-1 block text-sm font-medium text-slate-700">{label}</span>
+    <div>
+      <label htmlFor={fieldId} className="sr-only">
+        {label}
+      </label>
       <input
         id={fieldId}
-        className="w-full rounded border border-slate-300 px-3 py-2 outline-none focus:border-emerald-500"
+        placeholder={label}
+        className="w-full rounded-field border border-hairline bg-raised px-4 py-[15px] text-[16px] text-ink outline-none placeholder:text-ink-faint focus:border-accent"
         aria-invalid={error ? true : undefined}
         {...rest}
       />
-      {error && <span className="mt-1 block text-sm text-red-600">{error}</span>}
-    </label>
+      {error && <p className="mt-1.5 text-[13px] text-danger">{error}</p>}
+    </div>
   );
 }
