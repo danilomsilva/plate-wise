@@ -51,9 +51,9 @@ flowchart LR
 - [x] Add a `Health` type and export it from the package entry point
 
 **`packages/web` scaffold**
-- [ ] Scaffold `packages/web` with Vite + React + TypeScript
-- [ ] Point the `web` tsconfig at the base config and add a path alias to `packages/shared`
-- [ ] Import `Health` from `packages/shared` in `web` to prove the alias resolves
+- [x] Scaffold `packages/web` with Vite + React + TypeScript
+- [x] Point the `web` tsconfig at the base config and add a path alias to `packages/shared`
+- [x] Import `Health` from `packages/shared` in `web` to prove the alias resolves
 
 **Web foundations**
 - [ ] Add Tailwind to `web`; confirm one utility class renders
