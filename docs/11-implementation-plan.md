@@ -137,15 +137,15 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 *Goal: the highest-traffic path — type a meal, see resolved items, adjust.*
 
 **Shared types**
-- [ ] `Slot` union — `breakfast | lunch | dinner | snack`
-- [ ] `ParseRequest` — `slot`, `text`
-- [ ] `ResolvedItem` — name, quantity, unit, kcal, protein_g, carbs_g, fat_g, nova_group, nova_source, food_group, assumed_quantity, estimated, confidence
-- [ ] `ParseResponse` — `items: ResolvedItem[]`
+- [x] `Slot` union — `breakfast | lunch | dinner | snack`
+- [x] `ParseRequest` — `slot`, `text`
+- [x] `ResolvedItem` — name, quantity, unit, kcal, protein_g, carbs_g, fat_g, nova_group, nova_source, food_group, assumed_quantity, estimated, confidence
+- [x] `ParseResponse` — `items: ResolvedItem[]`
 
 **MSW parse**
-- [ ] Add a fixture set of resolved items keyed by keyword (chicken, rice, salad, olive oil, …)
-- [ ] Handler: `POST /entries/parse` — match keywords, return items, some flagged `assumed` / `estimated`
-- [ ] Add an artificial delay and an error-trigger keyword for state testing
+- [x] Add a fixture set of resolved items keyed by keyword (chicken, rice, salad, olive oil, …)
+- [x] Handler: `POST /entries/parse` — match keywords, return items, some flagged `assumed` / `estimated`
+- [x] Add an artificial delay and an error-trigger keyword for state testing
 
 **Add entry screen**
 - [ ] Slot picker component — four options, current slot preselected by time of day
