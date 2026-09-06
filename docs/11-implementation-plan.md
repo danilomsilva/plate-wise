@@ -658,7 +658,7 @@ the matching MSW handlers. The Phase 1 screens should not change.
 - [ ] Apply the household ownership-transfer rule on deletion
 - [ ] Leave other members' copied entries intact
 
-**Hard-rules tests (one per rule in [`13-security-privacy.md`](13-security-privacy.md))**
+**Hard-rules tests (one per rule in [`14-security-privacy.md`](14-security-privacy.md))**
 - [ ] Calories rounded to 50 in every response the UI renders
 - [ ] No endpoint returns another member's totals / index / trends
 - [ ] A copied entry has no live link to its source

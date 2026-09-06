@@ -2,7 +2,7 @@
 
 Nothing here is scheduled, designed, or committed. This file exists so ideas are
 not lost. It has **no bearing on the v1 build** — the numbered `docs/` files and
-[`10-implementation-plan.md`](10-implementation-plan.md) are what is actually
+[`11-implementation-plan.md`](11-implementation-plan.md) are what is actually
 being built. An item moves into the numbered spec (and is deleted here) only once
 it is agreed and scoped.
 
@@ -57,7 +57,7 @@ Stripe. Without one, an account cannot log meals or see scores.
 
 **Why.** Turns Platewise from a private tool into a product, and gives it a
 revenue line that could fund moving off the Gemini free tier (removing the
-training caveat in [security-privacy.md](13-security-privacy.md)) and any future
+training caveat in [security-privacy.md](14-security-privacy.md)) and any future
 paid infrastructure.
 
 **Sketch.**

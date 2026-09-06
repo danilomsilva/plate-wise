@@ -23,7 +23,7 @@ validation step below still runs — the response is never trusted.
 
 Nothing else is sent — no name, email, profile fields, or scores. On the
 free tier, request content may be used by Google to improve their products, so
-the payload is kept minimal; see [security-privacy.md](13-security-privacy.md).
+the payload is kept minimal; see [security-privacy.md](14-security-privacy.md).
 
 The app is English-only. The prompt does not attempt to handle other languages.
 

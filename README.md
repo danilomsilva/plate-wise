@@ -27,11 +27,12 @@ The specification lives in [`docs/`](docs/), numbered in reading order:
 | 07 | [llm-extraction](docs/07-llm-extraction.md) | Turning meal text into structured items |
 | 08 | [nutrition-resolution](docs/08-nutrition-resolution.md) | Turning items into numbers |
 | 09 | [api](docs/09-api.md) | The HTTP contract between web and api |
-| 10 | [implementation-plan](docs/10-implementation-plan.md) | The linear build sequence |
-| 11 | [development](docs/11-development.md) | Running the project locally |
-| 12 | [deployment](docs/12-deployment.md) | Environments and releasing |
-| 13 | [security-privacy](docs/13-security-privacy.md) | Data handling and the hard rules |
-| 14 | [testing](docs/14-testing.md) | What is tested and how |
+| 10 | [design](docs/10-design.md) | The visual system and how screens are built to it |
+| 11 | [implementation-plan](docs/11-implementation-plan.md) | The linear build sequence |
+| 12 | [development](docs/12-development.md) | Running the project locally |
+| 13 | [deployment](docs/13-deployment.md) | Environments and releasing |
+| 14 | [security-privacy](docs/14-security-privacy.md) | Data handling and the hard rules |
+| 15 | [testing](docs/15-testing.md) | What is tested and how |
 
 Ideas parked for later are in [`docs/coming-soon.md`](docs/coming-soon.md) — not
 part of the v1 spec.
@@ -57,7 +58,7 @@ approach.
 ## Quick start
 
 Prerequisites and the full local setup are in
-[docs/11-development.md](docs/11-development.md).
+[docs/12-development.md](docs/12-development.md).
 
 ```
 npm install

@@ -45,7 +45,7 @@ meals they logged in the last few days. Never a total, an index, or a trend.
 ## The hard rules
 
 From the product, and they must hold in the built system. Each has a dedicated
-test ([testing.md](14-testing.md)).
+test ([testing.md](15-testing.md)).
 
 1. **Calories are rounded to the nearest 50 in every user-facing figure.** Raw
    values are never rendered.

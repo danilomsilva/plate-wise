@@ -3,7 +3,7 @@
 ## Build phases
 
 The project is built frontend-first (see
-[10-implementation-plan.md](10-implementation-plan.md)):
+[11-implementation-plan.md](11-implementation-plan.md)):
 
 - **Phase 1** — only `packages/web` and `packages/shared` exist. The frontend
   runs against **Mock Service Worker** (`packages/web/src/mocks/`); there is no
@@ -95,4 +95,4 @@ All three run in CI on every push and must pass before a merge to `main`.
 - **Config** — tunable numbers are added to `packages/api/src/config` and
   documented in [config.md](06-config.md), never inlined into logic.
 - **Scope** — build only what the current stage in
-  [implementation-plan.md](10-implementation-plan.md) calls for.
+  [implementation-plan.md](11-implementation-plan.md) calls for.
