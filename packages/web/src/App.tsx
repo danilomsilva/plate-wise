@@ -5,6 +5,7 @@ import { Breakdown } from './routes/Breakdown';
 import { Confirm } from './routes/Confirm';
 import { DayView } from './routes/DayView';
 import { Home } from './routes/Home';
+import { Trends } from './routes/Trends';
 import { Onboarding } from './routes/Onboarding';
 import { RedirectIfAuthed, RequireAuth, RequireOnboarded } from './routes/guards';
 import { ResetPlaceholder } from './routes/ResetPlaceholder';
@@ -32,6 +33,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route path="/" element={<Home />} />
             <Route path="/day" element={<DayView />} />
+            <Route path="/trends" element={<Trends />} />
             <Route path="/settings" element={<Settings />} />
           </Route>
         </Route>
