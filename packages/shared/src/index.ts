@@ -156,3 +156,37 @@ export interface Suggestion {
   logged_by?: string;
   logged_at?: string;
 }
+
+export interface DailyScore {
+  date: string; // YYYY-MM-DD
+  index: number; // 0–100
+  calorie_component: number; // 0–50
+  quality_component: number; // 0–50
+  nova_subscore: number; // 0–100
+  variety_subscore: number | null; // 0–100; null during the first 14 days
+  total_kcal: number;
+  maintenance_kcal_at_time: number;
+  complete: boolean;
+  nova_confidence: number; // 0–1
+}
+
+export interface NovaContribution {
+  name: string;
+  kcal: number;
+  nova_group: NovaGroup;
+  effect: 'up' | 'down' | 'neutral';
+}
+
+export interface ScoreBreakdown {
+  nova_items: NovaContribution[];
+  variety: {
+    distinct_foods: number;
+    distinct_groups: number;
+    window_days: number;
+  } | null;
+}
+
+export interface DayScoreResponse {
+  score: DailyScore;
+  breakdown: ScoreBreakdown;
+}

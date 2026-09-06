@@ -227,14 +227,14 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 *Goal: the index and its breakdown, shown from mock score data.*
 
 **Shared types**
-- [ ] `DailyScore` — index, calorie_component, quality_component, nova_subscore, variety_subscore, total_kcal, maintenance_kcal_at_time, complete, nova_confidence
-- [ ] `ScoreBreakdown` — per-item contributions to NOVA and variety; the two halves
+- [x] `DailyScore` — index, calorie_component, quality_component, nova_subscore, variety_subscore, total_kcal, maintenance_kcal_at_time, complete, nova_confidence
+- [x] `ScoreBreakdown` — per-item contributions to NOVA and variety; the two halves
 
 **MSW scores**
-- [ ] Seed the mock store with a few days of scores derived from the mock entries
-- [ ] Handler: `GET /scores/day?date=` — the `DailyScore` + breakdown
-- [ ] Mock `complete` logic — ≥ 2 slots and ≥ 50% of maintenance
-- [ ] Mock a `variety_subscore = null` / low-`nova_confidence` case for the first 14 days
+- [x] Seed the mock store with a few days of scores derived from the mock entries
+- [x] Handler: `GET /scores/day?date=` — the `DailyScore` + breakdown
+- [x] Mock `complete` logic — ≥ 2 slots and ≥ 50% of maintenance
+- [x] Mock a `variety_subscore = null` / low-`nova_confidence` case for the first 14 days
 
 **Home — index**
 - [ ] Replace Home's primary figure with today's index
