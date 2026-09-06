@@ -1,0 +1,699 @@
+# Implementation plan
+
+Built the way one developer would take it: one concept made to work end to end
+before the next, in vertical slices. Backtracking when a later concept forces a
+change to earlier code is expected and fine.
+
+The build has two phases:
+
+- **Phase 1 — the whole frontend, against Mock Service Worker.** Every screen and
+  flow, with MSW (`packages/web/src/mocks/`) intercepting every `/api` call and
+  returning data shaped by `packages/shared` types. No `api` package, no
+  Postgres. The MSW handlers plus the shared types **are** the API contract.
+- **Phase 2 — the backend.** Implement each endpoint the MSW handlers already
+  define, retire that handler, and the frontend should not change.
+
+Every checkbox is **one reviewable unit of work** — roughly one small commit.
+Tick them as you go; this file is the resume point when work stops. Nothing is
+built ahead of its stage.
+
+```mermaid
+flowchart LR
+  subgraph P1["Phase 1 — Frontend (MSW-mocked)"]
+    direction LR
+    F0["F0 skeleton + MSW"] --> F1["F1 auth + onboarding"] --> F2["F2 add + parse + confirm"] --> F3["F3 save + day + home"] --> F4["F4 scoring views"] --> F5["F5 history"] --> F6["F6 households"] --> F7["F7 settings + states"] --> F8["F8 sign-off"]
+  end
+  subgraph P2["Phase 2 — Backend (real API)"]
+    direction LR
+    B0["B0 api + db"] --> B1["B1 auth + profile"] --> B2["B2 extraction"] --> B3["B3 resolution"] --> B4["B4 entries"] --> B5["B5 scoring engine"] --> B6["B6 recompute"] --> B7["B7 households"] --> B8["B8 reset + rules"] --> B9["B9 cutover"]
+  end
+  F8 --> B0
+  B3 -.->|"dogfood real parsing a few days"| B5
+```
+
+---
+
+# Phase 1 — Frontend
+
+## F0 — Skeleton + MSW
+
+*Goal: the app shell runs and a mocked API call round-trips through MSW.*
+
+**Monorepo root**
+- [ ] Create the repo root `package.json` — `"private": true`, `workspaces: ["packages/*"]`
+- [ ] Add `.gitignore`, `.nvmrc`, and `engines.node` in the root `package.json`
+- [ ] Add `tsconfig.base.json` with the shared compiler options
+- [ ] Add ESLint + Prettier config at the root
+- [ ] Add the CI workflow: `lint`, `typecheck`, `test` on every push
+
+**`packages/shared`**
+- [ ] Create `packages/shared` with its `package.json` and a `tsconfig.json` that extends the base (source-only, no build step)
+- [ ] Add a `Health` type and export it from the package entry point
+
+**`packages/web` scaffold**
+- [ ] Scaffold `packages/web` with Vite + React + TypeScript
+- [ ] Point the `web` tsconfig at the base config and add a path alias to `packages/shared`
+- [ ] Import `Health` from `packages/shared` in `web` to prove the alias resolves
+
+**Web foundations**
+- [ ] Add Tailwind to `web`; confirm one utility class renders
+- [ ] Add React Router; render a single placeholder route at `/`
+- [ ] Build the base layout shell — app frame with a header slot, a main content slot, and a bottom-nav slot (no nav items yet)
+
+**Fetch client + MSW**
+- [ ] Add the typed `apiClient` — targets `/api`, returns parsed JSON or throws the shared error shape
+- [ ] Install MSW; generate the worker; add `src/mocks/browser.ts` and an empty `src/mocks/handlers.ts`
+- [ ] Start MSW from `main.tsx` when `VITE_USE_MOCKS` is on, and log that it is active
+- [ ] Add a `GET /api/health` MSW handler returning a `Health` payload
+- [ ] Add a `useHealth` hook and render its value on the placeholder route
+
+**Observability**
+- [ ] Initialise Sentry in `web`, tagged with `APP_ENV`; confirm an error is captured in dev
+
+*Done when: `npm run dev --workspace=packages/web` serves the app and the health value shown came through MSW.*
+
+## F1 — Auth & onboarding (mocked)
+
+*Goal: sign up, sign in, onboard, and stay "signed in" across reloads — on mocks.*
+
+**Shared types**
+- [ ] Add `SignupBody`, `LoginBody`, `ResetBody`, `ResetConfirmBody`
+- [ ] Add `Sex` and `ActivityLevel` unions
+- [ ] Add the `Profile` type (all onboarding fields + `display_name` + `maintenance_kcal`)
+- [ ] Add `HouseholdSummary` (nullable; returned by `/me`)
+
+**MSW auth backbone**
+- [ ] Add the in-memory mock store module — users map, current session id
+- [ ] Simulate the session cookie in MSW — set on login/signup, cleared on logout, read per request
+- [ ] Handler: `POST /auth/signup`
+- [ ] Handler: `POST /auth/login`
+- [ ] Handler: `POST /auth/logout`
+- [ ] Handlers: `POST /auth/reset` and `POST /auth/reset/confirm` (accept-and-noop with realistic responses)
+
+**MSW profile**
+- [ ] Handler: `GET /me`
+- [ ] Handler: `PATCH /me` — merge fields, echo back, return a placeholder `maintenance_kcal`
+
+**Auth screens**
+- [ ] Sign in screen — email + password fields with client-side validation
+- [ ] Sign in — call `POST /auth/login`, show error responses inline
+- [ ] Sign up screen — email + password + confirm, with validation
+- [ ] Sign up — call `POST /auth/signup`, then route into onboarding
+
+**Onboarding (one field group per step so each is reviewable)**
+- [ ] Onboarding shell — multi-step form frame with progress and back/next
+- [ ] Step: display name
+- [ ] Step: date of birth
+- [ ] Step: sex at birth, with the copy explaining why it is asked
+- [ ] Step: height and weight
+- [ ] Step: activity level — the five options, each described
+- [ ] Step: timezone, defaulted from the device
+- [ ] Onboarding submit — `PATCH /me`, then route to Home
+
+**Guarding & persistence**
+- [ ] Route guard: no session → redirect to Sign in
+- [ ] Route guard: session but onboarding incomplete → redirect to onboarding
+- [ ] On app load, call `GET /me` to restore the signed-in state
+
+**Settings (minimal)**
+- [ ] Settings screen shell with a read-only profile section
+- [ ] Inline edit of one profile field wired to `PATCH /me` (full edit is F7)
+
+*Done when: sign-up → onboarding → reload → still in the flow, all on mocks.*
+
+## F2 — Add entry, parse, confirm (mocked)
+
+*Goal: the highest-traffic path — type a meal, see resolved items, adjust.*
+
+**Shared types**
+- [ ] `Slot` union — `breakfast | lunch | dinner | snack`
+- [ ] `ParseRequest` — `slot`, `text`
+- [ ] `ResolvedItem` — name, quantity, unit, kcal, protein_g, carbs_g, fat_g, nova_group, nova_source, food_group, assumed_quantity, estimated, confidence
+- [ ] `ParseResponse` — `items: ResolvedItem[]`
+
+**MSW parse**
+- [ ] Add a fixture set of resolved items keyed by keyword (chicken, rice, salad, olive oil, …)
+- [ ] Handler: `POST /entries/parse` — match keywords, return items, some flagged `assumed` / `estimated`
+- [ ] Add an artificial delay and an error-trigger keyword for state testing
+
+**Add entry screen**
+- [ ] Slot picker component — four options, current slot preselected by time of day
+- [ ] Free-text meal input with a submit action
+- [ ] Wire submit → `POST /entries/parse` → navigate to the confirm screen with the result
+- [ ] Loading state while parsing
+- [ ] Error state — message shown, typed text preserved and editable
+
+**Confirm screen — display**
+- [ ] Confirm screen layout — item list, sticky running total, primary/secondary actions
+- [ ] Item row — name, quantity + unit, kcal
+- [ ] "Assumed quantity" marker on the relevant rows
+- [ ] "Estimated" marker on unmatched rows
+- [ ] Running total, rounded to `KCAL_ROUNDING` (50)
+
+**Confirm screen — editing (each interaction separately)**
+- [ ] Inline edit of an item's quantity
+- [ ] Recalculate that item's kcal/macros locally from the per-100g values on change
+- [ ] Recalculate the running total on any change
+- [ ] Remove an item
+- [ ] Add a missing item — a row capturing name + quantity (resolution deferred; just enters the list)
+- [ ] Swap the matched food for an item, from a short mock alternatives list
+
+**Confirm screen — actions**
+- [ ] "Re-describe" → back to Add entry with the text prefilled, re-parse
+- [ ] "Save" — enabled/disabled logic; wired to persistence in F3
+
+*Done when: a typed meal produces an editable confirm screen whose totals react to every edit.*
+
+## F3 — Save, day view, home (mocked, calories only)
+
+*Goal: the full daily loop end to end on mocks — calories only, no scoring.*
+
+**Shared types**
+- [ ] `EntryItem` — resolved item + id + `food_id?`
+- [ ] `EntrySource` union — `typed | repeat | household`
+- [ ] `Entry` — id, user_id, date, slot, logged_at, source, `copied_from_entry_id?`, items, timestamps
+- [ ] `SaveEntryBody`
+- [ ] `DayEntries` — entries for a date + a day total
+- [ ] `Suggestion` — a confirm-ready item list + `source_entry_id`, optional `logged_by` / `logged_at`
+
+**MSW entries**
+- [ ] Extend the mock store with an entries collection keyed by user + date
+- [ ] Handler: `POST /entries` — persist, assign id/timestamps, derive `date`
+- [ ] Handler: `GET /entries?date=` — that date's entries + total
+- [ ] Handler: `PATCH /entries/:id`
+- [ ] Handler: `DELETE /entries/:id`
+- [ ] Handler: `GET /entries/suggestions?slot=` — own recent + frequent (no household yet)
+
+**Save flow**
+- [ ] Wire the confirm screen "Save" → `POST /entries` → navigate to the day view
+- [ ] Editable entry timestamp on the confirm screen
+- [ ] Editable entry date on the confirm screen (default today)
+
+**Day view**
+- [ ] Day view layout — date header with prev/next, slot sections
+- [ ] Render entries grouped by slot
+- [ ] Per-entry summary row — item count, entry kcal (rounded)
+- [ ] Day total, rounded to 50
+- [ ] Open an entry into the confirm screen for editing
+- [ ] Delete an entry from the day view, with confirmation
+- [ ] Empty state for a day with no entries
+
+**Home (calories only)**
+- [ ] Home layout — greeting, today's summary card, an Add button
+- [ ] Today's slot summary — which slots have entries
+- [ ] Today's calorie total, rounded, as the primary figure for now
+- [ ] Add button → Add entry screen
+
+**Quick re-log**
+- [ ] Suggestions list on the Add entry screen, below the text box
+- [ ] Suggestion row — meal summary + kcal
+- [ ] Tapping a suggestion → confirm screen prefilled, no parse call
+
+*Done when: pick slot → type → confirm → save → see it on Home and Day view; edit and delete work.*
+
+## F4 — Scoring views (mocked)
+
+*Goal: the index and its breakdown, shown from mock score data.*
+
+**Shared types**
+- [ ] `DailyScore` — index, calorie_component, quality_component, nova_subscore, variety_subscore, total_kcal, maintenance_kcal_at_time, complete, nova_confidence
+- [ ] `ScoreBreakdown` — per-item contributions to NOVA and variety; the two halves
+
+**MSW scores**
+- [ ] Seed the mock store with a few days of scores derived from the mock entries
+- [ ] Handler: `GET /scores/day?date=` — the `DailyScore` + breakdown
+- [ ] Mock `complete` logic — ≥ 2 slots and ≥ 50% of maintenance
+- [ ] Mock a `variety_subscore = null` / low-`nova_confidence` case for the first 14 days
+
+**Home — index**
+- [ ] Replace Home's primary figure with today's index
+- [ ] One-line plain-English read of the index
+- [ ] Move calories to a secondary line with the maintenance reference
+- [ ] "Day not complete yet" treatment when `complete` is false
+- [ ] Tapping the index → breakdown screen
+
+**Breakdown screen**
+- [ ] Breakdown layout — index at top, then the two halves
+- [ ] Calorie half — the distance-from-maintenance band, plainly explained
+- [ ] Quality half — the NOVA / variety split
+- [ ] NOVA detail — which foods pulled the score up or down (calorie-weighted)
+- [ ] Variety detail — distinct foods and groups over 14 days
+- [ ] Low-`nova_confidence` indicator with an explanation
+- [ ] "Variety not scored yet (first 14 days)" state
+
+**Day view**
+- [ ] Incomplete-day marker in the day view, with the reason
+
+*Done when: Home shows an index that opens into a breakdown, with the low-confidence and pre-14-day states visible.*
+
+## F5 — History & suggestions (mocked)
+
+*Goal: week and month trends, richer suggestions.*
+
+**Shared types**
+- [ ] `WeekScores` — 7 days, average, best, worst
+- [ ] `MonthScores` — per-day indexes, component averages, ultra-processed share series
+- [ ] Optional `Comparison` fields on week/month
+
+**MSW history**
+- [ ] Seed ~5–6 weeks of mock daily scores with variation
+- [ ] Handler: `GET /scores/week?start=`
+- [ ] Handler: `GET /scores/month?month=`
+- [ ] Populate comparison fields only when two full comparable periods exist in the seed
+
+**Week view**
+- [ ] Week view layout + week navigation
+- [ ] 7-day strip of index values
+- [ ] Average index over complete days
+- [ ] Best and worst complete day
+- [ ] Incomplete days visibly excluded from the average
+
+**Month view**
+- [ ] Month view layout + month navigation
+- [ ] Per-day index chart
+- [ ] The two component averages plotted separately
+- [ ] Ultra-processed calorie share over time
+- [ ] Comparative copy shown only when the comparison fields are present
+
+**Suggestions**
+- [ ] Rank own suggestions by recency + frequency against the seed
+- [ ] Cap the list at `SUGGESTIONS_MAX`, most useful first
+
+*Done when: week and month screens render from mock history and never show a comparison on a thin baseline.*
+
+## F6 — Households (mocked)
+
+*Goal: create / join / leave a household and see members' meals as suggestions.*
+
+**Shared types**
+- [ ] `Household` — id, name, owner user id
+- [ ] `HouseholdMember` — user id, display_name, joined_at
+- [ ] `HouseholdInvite` — id, email, status, created_at
+
+**MSW household store**
+- [ ] Add a household + members + invites to the mock store, plus a second mock user
+- [ ] Handler: `GET /household`
+- [ ] Handler: `POST /household` — create, caller = owner + first member
+- [ ] Handler: `PATCH /household` — rename, owner only
+- [ ] Handler: `POST /household/invites`
+- [ ] Handler: `GET /household/invites`
+- [ ] Handler: `DELETE /household/invites/:id`
+- [ ] Handler: `POST /household/invites/:id/accept` — with `leave_current` handling
+- [ ] Handler: `POST /household/invites/:id/decline`
+- [ ] Handler: `POST /household/leave` — including the owner → oldest-member transfer
+- [ ] Handler: `DELETE /household/members/:id`
+
+**MSW suggestions — household**
+- [ ] Extend `GET /entries/suggestions` to include the other member's recent meals
+- [ ] Tag each household suggestion with `logged_by` and `logged_at`
+
+**Settings — household**
+- [ ] "No household" state with a Create action
+- [ ] Create-household form (name)
+- [ ] Member list with names and join dates
+- [ ] Invite-by-email form (owner only)
+- [ ] Pending-invites list with revoke (owner)
+- [ ] Leave-household action with confirmation
+- [ ] Remove-member action (owner only)
+- [ ] Pending-invite prompt for an invitee, with accept / decline
+
+**Add entry — household suggestions**
+- [ ] Show household suggestions alongside own, labelled "from &lt;name&gt;"
+- [ ] Tapping one → confirm screen prefilled from that meal
+- [ ] Adding a new item to a prefilled household meal triggers a parse for that item only
+- [ ] Saving sets `source = household` and `copied_from_entry_id`
+
+**Isolation check**
+- [ ] Confirm no mock household endpoint returns another member's totals, index, or trends
+
+*Done when: two mock members — one logs a dinner, the other adjusts it from a suggestion and saves it as their own.*
+
+## F7 — Settings, states, deletion (mocked)
+
+*Goal: the edges — every screen's error / empty / offline state, and account deletion.*
+
+**Settings — full**
+- [ ] Full profile edit form (all onboarding fields), wired to `PATCH /me`
+- [ ] Show that editing an energy field changes `maintenance_kcal` (mock recompute)
+- [ ] Units toggle — metric / imperial display
+- [ ] Sign-out action
+- [ ] Account-deletion entry point with a confirmation dialog
+
+**Empty states (one per screen)**
+- [ ] Home — nothing logged today
+- [ ] Day view — empty day
+- [ ] Week / month — not enough data
+- [ ] Suggestions — none yet
+- [ ] Household — no household
+
+**Loading states**
+- [ ] Skeleton for Home
+- [ ] Skeleton for Day view
+- [ ] Skeleton for history
+- [ ] Disabled/spinner state for parse and save
+
+**Offline / failure states**
+- [ ] Global "you're offline" banner when a request fails with no network
+- [ ] Parse failure keeps the typed text
+- [ ] Save failure keeps the confirm screen state
+- [ ] Retry affordance where safe
+
+**Reset & deletion flows**
+- [ ] Password-reset request screen → `POST /auth/reset`
+- [ ] Password-reset confirm screen (token + new password) → `POST /auth/reset/confirm`
+- [ ] Account-deletion flow → mock teardown → routed to a signed-out state
+
+*Done when: no screen has an undefined state; deletion and reset flows complete on mocks.*
+
+## F8 — Frontend sign-off
+
+*Goal: "happy with all of it" — the gate before backend work begins.*
+
+- [ ] Walk every screen on mocks and list UX issues
+- [ ] Fix the UX issues
+- [ ] Diff the MSW handlers against [`09-api.md`](09-api.md) — every path, method, status
+- [ ] Diff the `packages/shared` types against `09-api.md` request/response shapes
+- [ ] Reconcile each mismatch in the shared type + handler + doc together
+- [ ] Component test: confirm-screen quantity math and total rounding
+- [ ] Component test: assumed / estimated markers render correctly
+- [ ] Component test: route guard redirects
+- [ ] Flow test: parse → confirm → save (MSW-backed)
+- [ ] Accessibility pass — labels, focus order, contrast
+- [ ] Mobile-viewport pass — no horizontal scroll, tap-target sizes
+- [ ] Record any endpoint whose shape is still uncertain
+- [ ] Mark the contract frozen
+
+*Done when: the app is fully usable on mocks and the API contract is settled.*
+
+---
+
+# Phase 2 — Backend
+
+Each stage implements real endpoints against the frozen contract, then retires
+the matching MSW handlers. The Phase 1 screens should not change.
+
+## B0 — API skeleton + database
+
+*Goal: `web` (MSW off) renders a value from real Fastify + Postgres.*
+
+**`packages/api` scaffold**
+- [ ] Add `packages/api` to the workspace — `package.json`, `tsconfig.json` extending the base
+- [ ] Fastify bootstrap with a `GET /health` route
+- [ ] Error-shape plugin — every error serialised as `{ error: { code, message, details } }`
+- [ ] Resolve `packages/shared` in `api` via the path alias
+
+**Database**
+- [ ] Add `docker-compose.yml` with a Postgres 16 service
+- [ ] Add Drizzle + `drizzle-kit` and `drizzle.config.ts`
+- [ ] Database connection module reading `DATABASE_URL`
+- [ ] Generate and commit a first throwaway migration
+- [ ] `npm run db:migrate` applies it; prove a read at startup
+
+**Config**
+- [ ] Create `src/config/` and port every constant from [`06-config.md`](06-config.md)
+- [ ] Add a typed accessor so nothing reads constants inline
+
+**Observability**
+- [ ] Initialise Sentry in `api`, tagged per `APP_ENV`
+- [ ] Request logging — method, path, status, user id; never bodies
+
+**Cutover switch**
+- [ ] Wire `VITE_USE_MOCKS=0` so `web` proxies `/api` to `:3000`
+- [ ] Verify `web` (mocks off) renders the health value from real Fastify + Postgres
+
+*Done when: the real health round-trip works with MSW disabled.*
+
+## B1 — Auth, sessions, profile
+
+*Goal: sign-up → onboarding → reload works against the real backend.*
+
+**Migrations**
+- [ ] Migration: `users` (incl. `display_name`)
+- [ ] Migration: `sessions`
+
+**Auth endpoints**
+- [ ] argon2id hashing helper
+- [ ] `POST /auth/signup` — create user + session, set the cookie
+- [ ] `POST /auth/login` — verify hash, create session
+- [ ] `POST /auth/logout` — delete the session row, clear the cookie
+- [ ] Session-cookie plumbing — `httpOnly` / `Secure` / `SameSite=Lax`; read + attach the user per request
+- [ ] Auth guard for protected routes
+
+**Profile**
+- [ ] `GET /me` — profile + household summary (null until B7)
+- [ ] `PATCH /me` — validate and persist changed fields
+
+**Maintenance calories**
+- [ ] Mifflin–St Jeor as a pure function in `packages/api`
+- [ ] Unit tests against the worked examples in [`05-scoring.md`](05-scoring.md)
+- [ ] Write `maintenance_kcal` on onboarding completion
+- [ ] Recompute `maintenance_kcal` on any energy-field change in `PATCH /me`
+
+**Cutover**
+- [ ] Retire the MSW auth + profile handlers
+- [ ] Run the F1 screens against the real API unchanged
+
+*Done when: the F1 flow runs against the real backend.*
+
+## B2 — Extraction service
+
+*Goal: real text → validated structured items via Gemini.*
+
+**Provider adapter**
+- [ ] Define the `LlmProvider` interface — one `extract(text, slot)` returning validated items
+- [ ] Gemini adapter — `@google/genai` client, `GEMINI_API_KEY` from config
+- [ ] Configure the Gemini call for JSON mode with a response schema
+- [ ] Select the adapter from `LLM_PROVIDER` / `LLM_MODEL`
+
+**Prompt**
+- [ ] Write the extraction prompt, versioned as `PROMPT_VERSION`
+- [ ] Encode the Ireland adult-portion assumptions and English-only scope in the prompt
+
+**Validation**
+- [ ] JSON-schema validator for the extraction response
+- [ ] One retry on invalid output (`LLM_MAX_RETRIES`)
+- [ ] Clean error on repeated failure, preserving the user's text
+
+**Endpoint**
+- [ ] `POST /entries/parse` — call the adapter, return items only; no DB, no macros, no persistence
+
+**Tests**
+- [ ] Contract test with a stubbed adapter — valid response
+- [ ] Contract test — malformed response → retry → clean error
+
+*Done when: a typed meal returns schema-valid structured items with assumed portions.*
+
+## B3 — Nutrition resolution
+
+*Goal: a real meal comes back with numbers, and re-parsing resolves from cache.*
+
+**Foods cache**
+- [ ] Migration: `foods` (incl. `normalised_name`, `food_group`)
+- [ ] Name-normalisation function — lowercase, trim, strip punctuation, collapse whitespace
+- [ ] Cache lookup by `normalised_name`
+
+**External sources (one at a time)**
+- [ ] Open Food Facts client + mapping to the `foods` shape
+- [ ] USDA FoodData Central client + mapping
+- [ ] USDA rate-limit guard (`USDA_RATE_LIMIT_PER_HOUR`)
+- [ ] LLM macro-fallback path via the provider adapter — flags `estimated`, `nova_source = llm`
+
+**Pipeline**
+- [ ] Compose the ladder — cache → OFF → USDA → LLM, stopping at the first hit
+- [ ] Write-through — persist every external hit to `foods`
+- [ ] Fall-through on any source error / timeout / limit
+- [ ] Household-unit → `g` / `ml` conversion before applying macros
+- [ ] Scale per-100g values to the resolved quantity
+
+**Wire-up**
+- [ ] `POST /entries/parse` now returns fully resolved items
+- [ ] Retire the MSW parse handler
+
+**Tests**
+- [ ] Integration test — cache hit
+- [ ] Integration test — OFF hit with write-through
+- [ ] Integration test — OFF down → USDA
+- [ ] Integration test — all sources fail → LLM fallback flagged
+
+*Done when: the same meal returns real numbers, and the second parse resolves locally.*
+
+> **Then dogfood real parsing for several days before B5** — fix the prompt,
+> portion, and matching problems that real use surfaces.
+
+## B4 — Entries persistence
+
+*Goal: the F3 daily loop runs unchanged against the real API.*
+
+**Migrations**
+- [ ] Migration: `entries` (incl. `source`, `copied_from_entry_id`, `raw_llm_response`, `prompt_version`)
+- [ ] Migration: `entry_items`
+- [ ] Indexes — `entries(user_id, date)`, `entry_items(entry_id)`, `entry_items(food_id)`
+
+**Endpoints (one at a time)**
+- [ ] `POST /entries` — persist entry + items in a transaction; derive `date` from the user's timezone
+- [ ] Store `raw_llm_response` + `prompt_version` when text was parsed
+- [ ] `GET /entries?date=` — entries + items + day total
+- [ ] `PATCH /entries/:id` — slot / date / logged_at / items (recompute hook stubbed until B6)
+- [ ] `DELETE /entries/:id` — cascade to items
+
+**Suggestions**
+- [ ] `GET /entries/suggestions?slot=` — own recent (`SUGGESTIONS_RECENT_LOOKBACK_DAYS`) + frequent
+- [ ] Cap at `SUGGESTIONS_MAX`
+
+**Cutover**
+- [ ] Retire the MSW entries + suggestions handlers
+- [ ] Run the F3 loop against the real API
+
+*Done when: pick slot → type → confirm → save → day view, against the real API.*
+
+## B5 — Scoring engine
+
+*Goal: a day's inputs produce an index that its own values explain.*
+
+- [ ] Verify every scoring constant is in the config module — no inline literals
+- [ ] Pure function: calorie component (symmetric band)
+- [ ] Unit tests: calorie component — inside band, taper, at/over the zero point, under-eating symmetry
+- [ ] Pure function: NOVA subscore — calorie-weighted average of the group map
+- [ ] Unit tests: NOVA subscore — mixed groups, `llm`-sourced items included
+- [ ] Pure function: `nova_confidence` — database-classified calorie share
+- [ ] Pure function: variety subscore over a 14-day window — distinct foods + groups
+- [ ] Unit tests: variety subscore — thresholds, group weighting
+- [ ] Pure function: the pre-14-day path — `quality = nova_subscore`, `variety = null`
+- [ ] Pure function: the index — weighted sum, rounded
+- [ ] Pure function: the complete-day rule — `≥ COMPLETE_MIN_SLOTS` slots and `≥ COMPLETE_MIN_KCAL_RATIO × maintenance`
+- [ ] Unit tests: index + complete-day, matching the worked examples in `05-scoring.md`
+
+*Done when: a single day can be scored purely from its inputs.*
+
+## B6 — daily_scores + recompute
+
+*Goal: editing a 3-day-old entry correctly rewrites that day and the next 13.*
+
+**Storage**
+- [ ] Migration: `daily_scores` (components + raw inputs + `maintenance_kcal_at_time`), unique on `(user_id, date)`
+- [ ] "Compute one day" function — gather inputs, run the engine, upsert the row
+
+**Recompute**
+- [ ] Define the `ScoreRecomputer` interface
+- [ ] Synchronous implementation — recompute `date` … `date + 13`
+- [ ] Efficient 14-day entry-window query for the variety input
+- [ ] Wire recompute into `POST /entries`
+- [ ] Wire recompute into `PATCH /entries/:id` — old date and new date, each + 13
+- [ ] Wire recompute into `DELETE /entries/:id`
+- [ ] Wire recompute into `PATCH /me` on an energy-field change
+
+**Score endpoints**
+- [ ] `GET /scores/day?date=` — the row + per-item breakdown
+- [ ] `GET /scores/week?start=` — 7 days, average over complete days, best / worst
+- [ ] `GET /scores/month?month=` — per-day indexes, component averages, ultra-processed share
+- [ ] Comparison fields only when two full comparable periods with enough complete days exist
+
+**Backfill & cutover**
+- [ ] One-off backfill of `daily_scores` for the dogfood entries
+- [ ] Retire the MSW score handlers
+
+**Tests**
+- [ ] Integration test — create an entry → the day + next 13 recompute
+- [ ] Integration test — edit a 3-day-old entry → correct cascade
+- [ ] Integration test — delete → cascade
+- [ ] Integration test — `PATCH /me` weight change → affected days re-scored
+
+*Done when: the cascade holds and the history screens run against the real API.*
+
+## B7 — Households
+
+*Goal: the F6 flow runs against the real API and isolation holds.*
+
+**Migrations**
+- [ ] Migration: `households`
+- [ ] Migration: `household_members` (unique `user_id`)
+- [ ] Migration: `household_invites` (unique `(household_id, email)` while pending)
+
+**Membership endpoints (one at a time)**
+- [ ] `POST /household` — create, caller = owner + first member
+- [ ] `GET /household` — household + members (names + join dates only)
+- [ ] `PATCH /household` — rename, owner only
+- [ ] `POST /household/invites` — owner only; reject past `HOUSEHOLD_MAX_MEMBERS`
+- [ ] `GET /household/invites` — owner's outstanding / caller's addressed
+- [ ] `DELETE /household/invites/:id` — owner revokes
+- [ ] `POST /household/invites/:id/accept` — join; require `leave_current` if already in one
+- [ ] `POST /household/invites/:id/decline`
+- [ ] `POST /household/leave` — plain member path
+- [ ] `POST /household/leave` — owner path: transfer to the oldest member; delete the household if last
+- [ ] `DELETE /household/members/:user_id` — owner removes a member
+
+**Suggestions**
+- [ ] Extend `GET /entries/suggestions` with household members' meals within `SUGGESTIONS_HOUSEHOLD_LOOKBACK_DAYS`
+- [ ] Attach `logged_by` + `logged_at`; merge-rank with own suggestions under `SUGGESTIONS_MAX`
+
+**Isolation**
+- [ ] Audit every household route — no totals, index, or trends of another member
+- [ ] Retire the MSW household handlers
+
+**Tests**
+- [ ] Integration test — create → invite → accept → both see each other's suggestions
+- [ ] Integration test — a member cannot read another's `GET /entries?date=` or `GET /scores/*`
+- [ ] Integration test — owner leaves → ownership moves to the oldest member
+- [ ] Integration test — membership cap enforced
+
+*Done when: one member logs a dinner, another adjusts it from a suggestion and saves it as their own — and neither can see the other's numbers.*
+
+## B8 — Reset, deletion, hard-rules pass
+
+*Goal: every hard rule has a passing test; reset and deletion work end to end.*
+
+**Password reset**
+- [ ] Reset-token storage — single-use, short-lived
+- [ ] `POST /auth/reset` — always 204; issue a token only if the email exists
+- [ ] `POST /auth/reset/confirm` — set the new hash, delete all of the user's sessions
+
+**Account deletion**
+- [ ] Account-deletion endpoint — remove the user's rows in dependency order
+- [ ] Apply the household ownership-transfer rule on deletion
+- [ ] Leave other members' copied entries intact
+
+**Hard-rules tests (one per rule in [`13-security-privacy.md`](13-security-privacy.md))**
+- [ ] Calories rounded to 50 in every response the UI renders
+- [ ] No endpoint returns another member's totals / index / trends
+- [ ] A copied entry has no live link to its source
+- [ ] `POST /entries/parse` never writes to the DB
+- [ ] `GEMINI_API_KEY` / `USDA_FDC_API_KEY` never appear in a response or the client bundle
+- [ ] The calorie component is symmetric about maintenance
+- [ ] Every `daily_scores` row is explainable from its own stored values
+
+**Hardening**
+- [ ] Rate-limit `POST /entries/parse`
+
+*Done when: the hard-rules suite is green and both flows complete.*
+
+## B9 — Cutover & pre-launch
+
+*Goal: the app runs on real infrastructure for a household, ready for use.*
+
+**Build**
+- [ ] Confirm no MSW handler is active in a production build
+- [ ] Keep MSW wired for dev + tests only
+
+**End-to-end checks on staging (one per flow)**
+- [ ] Sign up
+- [ ] Onboarding + maintenance figure
+- [ ] Log a meal via parse
+- [ ] Quick re-log
+- [ ] View day + index + breakdown
+- [ ] Week + month views
+- [ ] Create household, invite, accept
+- [ ] Log from a household suggestion
+- [ ] Leave household
+- [ ] Password reset
+- [ ] Account deletion
+
+**Release**
+- [ ] Staging soak period
+- [ ] Tag a release and verify the production deploy
+
+**Legal & naming**
+- [ ] Privacy policy + terms — Irish / GDPR, noting the Gemini free-tier processing
+- [ ] Domain availability check for "Platewise"
+- [ ] Trademark clearance for "Platewise"
+
+*Done when: the app is complete for a household, every hard rule tested, and running in production.*
