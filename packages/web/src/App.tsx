@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
 import { Home } from './routes/Home';
-import { OnboardingPlaceholder } from './routes/OnboardingPlaceholder';
+import { Onboarding } from './routes/Onboarding';
 import { ResetPlaceholder } from './routes/ResetPlaceholder';
 import { SignIn } from './routes/SignIn';
 import { SignUp } from './routes/SignUp';
@@ -14,7 +14,7 @@ export default function App() {
       <Route path="/signin" element={<SignIn />} />
       <Route path="/signup" element={<SignUp />} />
       <Route path="/reset" element={<ResetPlaceholder />} />
-      <Route path="/onboarding" element={<OnboardingPlaceholder />} />
+      <Route path="/onboarding" element={<Onboarding />} />
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
       </Route>
