@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import type { DayEntries, Entry } from '@platewise/shared';
+import type { DailyScore, DayEntries, Entry } from '@platewise/shared';
 import { SLOTS, entryLabel, getDayEntries, toDateKey } from '../lib/entries';
+import { getDayScore, indexRead } from '../lib/scores';
 import { ApiClientError } from '../lib/api';
 import { formatKcal } from '../lib/format';
 import { useSession } from '../session/session';
@@ -15,11 +16,15 @@ export function Home() {
   const today = toDateKey(new Date());
 
   const [data, setData] = useState<DayEntries | null>(null);
+  const [score, setScore] = useState<DailyScore | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    getDayEntries(today)
-      .then(setData)
+    Promise.all([getDayEntries(today), getDayScore(today)])
+      .then(([day, dayScore]) => {
+        setData(day);
+        setScore(dayScore.score);
+      })
       .catch((err) =>
         setError(err instanceof ApiClientError ? err.message : 'Could not load today.'),
       );
@@ -40,16 +45,45 @@ export function Home() {
         <div className="mt-10 flex flex-col gap-3">
           <p className="text-[20px] leading-[1.4] text-ink">Nothing logged yet today.</p>
           <p className="text-[15px] leading-[1.5] text-ink-quiet">
-            The first meal starts your day — there&rsquo;s nothing to show until then.
+            The first meal starts your index — there&rsquo;s nothing to show until then.
           </p>
         </div>
       ) : (
         <>
-          <div className="mt-6 flex items-baseline justify-between">
-            <span className="font-mono text-[17px] text-ink">
+          {score && (
+            <button
+              type="button"
+              onClick={() => navigate(`/breakdown?date=${today}`)}
+              className="mt-6 flex items-baseline gap-3 text-left"
+              disabled={!score.complete}
+            >
+              <span
+                className={`font-mono text-[44px] font-semibold tracking-[-0.02em] ${
+                  score.complete ? 'text-ink' : 'text-ink-hint'
+                }`}
+              >
+                {score.complete ? score.index : '—'}
+              </span>
+              <span className="text-[15px] leading-[1.4] text-ink-quiet text-pretty">
+                {score.complete ? `${indexRead(score)} — tap for detail` : indexRead(score)}
+              </span>
+            </button>
+          )}
+
+          {score && !score.complete && (
+            <p className="mt-2 text-[12px] leading-[1.5] text-ink-muted">
+              Log another meal and today fills in — it won&rsquo;t count toward your trends either
+              way.
+            </p>
+          )}
+
+          <div className="mt-5 flex items-baseline justify-between">
+            <span className="font-mono text-[15px] text-ink-quiet">
               around {formatKcal(data?.total_kcal ?? 0)} kcal
             </span>
-            <span className="text-[13px] text-ink-muted">so far</span>
+            <span className="text-[13px] text-ink-muted">
+              usually ~{formatKcal(score?.maintenance_kcal_at_time ?? 0)}
+            </span>
           </div>
 
           <div className="mt-6 border-t border-hairline-soft">

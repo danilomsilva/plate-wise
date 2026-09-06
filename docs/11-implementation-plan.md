@@ -237,23 +237,23 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 - [x] Mock a `variety_subscore = null` / low-`nova_confidence` case for the first 14 days
 
 **Home — index**
-- [ ] Replace Home's primary figure with today's index
-- [ ] One-line plain-English read of the index
-- [ ] Move calories to a secondary line with the maintenance reference
-- [ ] "Day not complete yet" treatment when `complete` is false
-- [ ] Tapping the index → breakdown screen
+- [x] Replace Home's primary figure with today's index
+- [x] One-line plain-English read of the index
+- [x] Move calories to a secondary line with the maintenance reference
+- [x] "Day not complete yet" treatment when `complete` is false
+- [x] Tapping the index → breakdown screen
 
 **Breakdown screen**
-- [ ] Breakdown layout — index at top, then the two halves
-- [ ] Calorie half — the distance-from-maintenance band, plainly explained
-- [ ] Quality half — the NOVA / variety split
-- [ ] NOVA detail — which foods pulled the score up or down (calorie-weighted)
-- [ ] Variety detail — distinct foods and groups over 14 days
-- [ ] Low-`nova_confidence` indicator with an explanation
-- [ ] "Variety not scored yet (first 14 days)" state
+- [x] Breakdown layout — index at top, then the two halves
+- [x] Calorie half — the distance-from-maintenance band, plainly explained
+- [x] Quality half — the NOVA / variety split
+- [x] NOVA detail — which foods pulled the score up or down (calorie-weighted)
+- [x] Variety detail — distinct foods and groups over 14 days
+- [x] Low-`nova_confidence` indicator with an explanation
+- [x] "Variety not scored yet (first 14 days)" state
 
 **Day view**
-- [ ] Incomplete-day marker in the day view, with the reason
+- [x] Incomplete-day marker in the day view, with the reason
 
 *Done when: Home shows an index that opens into a breakdown, with the low-confidence and pre-14-day states visible.*
 
