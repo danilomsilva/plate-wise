@@ -116,7 +116,7 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 - [x] Step: display name
 - [x] Step: date of birth
 - [x] Step: sex at birth, with the copy explaining why it is asked
-- [ ] Step: height and weight
+- [x] Step: height and weight
 - [ ] Step: activity level — the five options, each described
 - [ ] Step: timezone, defaulted from the device
 - [ ] Onboarding submit — `PATCH /me`, then route to Home

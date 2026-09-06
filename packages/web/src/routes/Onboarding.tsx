@@ -5,8 +5,10 @@ import { Button } from '../components/Button';
 import { ProgressDots } from '../components/ProgressDots';
 import { ScreenLayout } from '../components/ScreenLayout';
 import { DobStep } from './onboarding/DobStep';
+import { HeightStep } from './onboarding/HeightStep';
 import { NameStep } from './onboarding/NameStep';
 import { SexStep } from './onboarding/SexStep';
+import { WeightStep } from './onboarding/WeightStep';
 
 const STEPS = ['name', 'dob', 'sex', 'height', 'weight', 'activity'] as const;
 
@@ -28,18 +30,23 @@ export function Onboarding() {
   const [displayName, setDisplayName] = useState('');
   const [dob, setDob] = useState('');
   const [sex, setSex] = useState<Sex | null>(null);
+  const [heightCm, setHeightCm] = useState('');
+  const [weightKg, setWeightKg] = useState('');
 
   const age = ageFromIso(dob);
+  const h = Number(heightCm);
+  const w = Number(weightKg);
   const valid: Record<(typeof STEPS)[number], boolean> = {
     name: displayName.trim().length > 0,
     dob: age !== null && age >= 13 && age <= 120,
     sex: sex !== null,
-    height: true, // built in 5b-ii
-    weight: true, // built in 5b-ii
+    height: h >= 80 && h <= 250,
+    weight: w >= 25 && w <= 400,
     activity: true, // built in 5b-iii
   };
 
   const current = STEPS[step] ?? STEPS[0];
+  const usesKeypad = current === 'height' || current === 'weight';
   const back = () => (step === 0 ? navigate('/welcome') : setStep((s) => s - 1));
   const next = () => (step === STEPS.length - 1 ? navigate('/') : setStep((s) => s + 1));
 
@@ -48,15 +55,33 @@ export function Onboarding() {
       onBack={back}
       headerRight={<ProgressDots total={STEPS.length} current={step} />}
       footer={
-        <Button onClick={next} disabled={!valid[current]}>
-          Continue
-        </Button>
+        usesKeypad ? undefined : (
+          <Button onClick={next} disabled={!valid[current]}>
+            Continue
+          </Button>
+        )
       }
     >
       {current === 'name' && <NameStep value={displayName} onChange={setDisplayName} />}
       {current === 'dob' && <DobStep value={dob} onChange={setDob} />}
       {current === 'sex' && <SexStep value={sex} onChange={setSex} />}
-      {(current === 'height' || current === 'weight' || current === 'activity') && (
+      {current === 'height' && (
+        <HeightStep
+          value={heightCm}
+          onChange={setHeightCm}
+          onDone={next}
+          doneDisabled={!valid.height}
+        />
+      )}
+      {current === 'weight' && (
+        <WeightStep
+          value={weightKg}
+          onChange={setWeightKg}
+          onDone={next}
+          doneDisabled={!valid.weight}
+        />
+      )}
+      {current === 'activity' && (
         <h1 className="text-[26px] font-semibold tracking-[-0.015em] text-ink">
           Step {step + 1}: {current}
         </h1>
