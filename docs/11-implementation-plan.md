@@ -319,14 +319,14 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 - [ ] Tag each household suggestion with `logged_by` and `logged_at`
 
 **Settings — household**
-- [ ] "No household" state with a Create action
-- [ ] Create-household form (name)
-- [ ] Member list with names and join dates
-- [ ] Invite-by-email form (owner only)
-- [ ] Pending-invites list with revoke (owner)
-- [ ] Leave-household action with confirmation
-- [ ] Remove-member action (owner only)
-- [ ] Pending-invite prompt for an invitee, with accept / decline
+- [x] "No household" state with a Create action
+- [x] Create-household form (name)
+- [x] Member list with names and join dates
+- [x] Invite-by-email form (owner only)
+- [x] Pending-invites list with revoke (owner)
+- [x] Leave-household action with confirmation
+- [x] Remove-member action (owner only)
+- [x] Pending-invite prompt for an invitee, with accept / decline
 
 **Add entry — household suggestions**
 - [ ] Show household suggestions alongside own, labelled "from &lt;name&gt;"

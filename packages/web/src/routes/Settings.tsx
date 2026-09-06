@@ -8,6 +8,7 @@ import { logout } from '../lib/auth';
 import { formatDob } from '../lib/format';
 import { updateProfile } from '../lib/profile';
 import { useSession } from '../session/session';
+import { HouseholdSection } from './settings/HouseholdSection';
 
 function SectionLabel({ children }: { children: string }) {
   return <p className="mt-7 text-[12px] tracking-[0.1em] text-ink-muted uppercase">{children}</p>;
@@ -91,6 +92,9 @@ export function Settings() {
         <SettingRow label="Activity level" value={activityLabel(p.activity_level)} />
         <SettingRow label="Timezone" value={<span className="font-mono">{p.timezone}</span>} />
       </div>
+
+      <SectionLabel>Household</SectionLabel>
+      <HouseholdSection />
 
       <SectionLabel>Account</SectionLabel>
       <div className="mt-2 border-t border-hairline-soft">
