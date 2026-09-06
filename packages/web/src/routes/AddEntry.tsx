@@ -128,7 +128,7 @@ export function AddEntry() {
           <p className="text-[11px] uppercase tracking-[0.14em] text-ink-muted">
             Recent for {slotLabel(slot).toLowerCase()}
           </p>
-          <div className="-mx-7 flex gap-2.5 overflow-x-auto px-7 pb-1">
+          <div className="flex gap-2.5 overflow-x-auto pb-1">
             {suggestions.map((sug) => (
               <button
                 key={sug.source_entry_id}

@@ -40,7 +40,7 @@ function TextButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`text-[14px] ${color} disabled:text-ink-faint`}
+      className={`min-h-[36px] py-1 text-[14px] ${color} disabled:text-ink-faint`}
     >
       {children}
     </button>

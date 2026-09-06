@@ -44,6 +44,7 @@ export function Breakdown() {
 
   return (
     <ScreenLayout onBack={() => navigate(-1)}>
+      <h1 className="sr-only">Score breakdown</h1>
       <p className="text-[13px] text-ink-quiet">{formatDayLabel(date)}</p>
 
       {error && <p className="mt-4 text-[13px] text-danger">{error}</p>}

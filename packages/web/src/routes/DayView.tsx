@@ -37,7 +37,7 @@ function SlotSection({ slot, label, entries, onOpen, onDelete }: SlotSectionProp
           <button
             type="button"
             onClick={() => navigate('/add', { state: { slot } })}
-            className="text-[14px] text-accent"
+            className="-my-2 min-h-[40px] px-2 py-2 text-[14px] text-accent"
           >
             + Log
           </button>
@@ -79,7 +79,7 @@ function SlotSection({ slot, label, entries, onOpen, onDelete }: SlotSectionProp
             <button
               type="button"
               onClick={() => setConfirmId(entry.id)}
-              className="mt-1 text-[13px] text-ink-muted"
+              className="mt-1 min-h-[32px] py-1 text-[13px] text-ink-muted"
             >
               Remove
             </button>
@@ -155,7 +155,7 @@ export function DayView() {
           <ChevronLeft size={22} strokeWidth={1.8} aria-hidden="true" />
         </button>
         <div className="text-center">
-          <div className="text-[16px] font-semibold text-ink">{formatDayLabel(date)}</div>
+          <h1 className="text-[16px] font-semibold text-ink">{formatDayLabel(date)}</h1>
           <div className="text-[12px] text-ink-muted">{date}</div>
         </div>
         <button type="button" onClick={() => go(1)} aria-label="Next day" className="p-1 text-icon">
