@@ -414,11 +414,11 @@ the matching MSW handlers. The Phase 1 screens should not change.
 - [x] Resolve `packages/shared` in `api` via the path alias
 
 **Database**
-- [ ] Add `docker-compose.yml` with a Postgres 16 service
-- [ ] Add Drizzle + `drizzle-kit` and `drizzle.config.ts`
-- [ ] Database connection module reading `DATABASE_URL`
-- [ ] Generate and commit a first throwaway migration
-- [ ] `npm run db:migrate` applies it; prove a read at startup
+- [x] Add `docker-compose.yml` with a Postgres 16 service
+- [x] Add Drizzle + `drizzle-kit` and `drizzle.config.ts`
+- [x] Database connection module reading `DATABASE_URL`
+- [x] Generate and commit a first throwaway migration
+- [x] `npm run db:migrate` applies it; prove a read at startup
 
 **Config**
 - [ ] Create `src/config/` and port every constant from [`06-config.md`](06-config.md)
