@@ -162,16 +162,16 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 - [x] Running total, rounded to `KCAL_ROUNDING` (50)
 
 **Confirm screen — editing (each interaction separately)**
-- [ ] Inline edit of an item's quantity
-- [ ] Recalculate that item's kcal/macros locally from the per-100g values on change
-- [ ] Recalculate the running total on any change
-- [ ] Remove an item
-- [ ] Add a missing item — a row capturing name + quantity (resolution deferred; just enters the list)
-- [ ] Swap the matched food for an item, from a short mock alternatives list
+- [x] Inline edit of an item's quantity
+- [x] Recalculate that item's kcal/macros locally from the per-100g values on change
+- [x] Recalculate the running total on any change
+- [x] Remove an item
+- [x] Add a missing item — a row capturing name + quantity (resolution deferred; just enters the list)
+- [x] Swap the matched food for an item, from a short mock alternatives list
 
 **Confirm screen — actions**
-- [ ] "Re-describe" → back to Add entry with the text prefilled, re-parse
-- [ ] "Save" — enabled/disabled logic; wired to persistence in F3
+- [x] "Re-describe" → back to Add entry with the text prefilled, re-parse
+- [x] "Save" — enabled/disabled logic; wired to persistence in F3
 
 *Done when: a typed meal produces an editable confirm screen whose totals react to every edit.*
 

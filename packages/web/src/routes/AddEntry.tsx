@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import type { Slot } from '@platewise/shared';
 import { ScreenLayout } from '../components/ScreenLayout';
 import { SlotPicker } from '../components/SlotPicker';
@@ -11,9 +11,11 @@ const EXAMPLES = ['chicken salad sandwich and an apple', '200g rice, black beans
 
 export function AddEntry() {
   const navigate = useNavigate();
+  // Set when arriving via "Re-describe" from the confirm screen.
+  const incoming = useLocation().state as { text?: string; slot?: Slot } | null;
   const [now] = useState(() => new Date());
-  const [slot, setSlot] = useState<Slot>(() => slotForHour(now.getHours()));
-  const [text, setText] = useState('');
+  const [slot, setSlot] = useState<Slot>(() => incoming?.slot ?? slotForHour(now.getHours()));
+  const [text, setText] = useState(incoming?.text ?? '');
   const [parsing, setParsing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

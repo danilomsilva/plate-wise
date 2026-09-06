@@ -1,5 +1,7 @@
 export const roundKcal = (n: number) => Math.round(n / 50) * 50;
 
+export const round5 = (n: number) => Math.round(n / 5) * 5;
+
 export const formatKcal = (n: number) => roundKcal(n).toLocaleString('en-IE');
 
 export const formatDob = (iso: string) =>
