@@ -273,18 +273,18 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 - [x] Populate comparison fields only when two full comparable periods exist in the seed
 
 **Week view**
-- [ ] Week view layout + week navigation
-- [ ] 7-day strip of index values
-- [ ] Average index over complete days
-- [ ] Best and worst complete day
-- [ ] Incomplete days visibly excluded from the average
+- [x] Week view layout + week navigation
+- [x] 7-day strip of index values
+- [x] Average index over complete days
+- [x] Best and worst complete day
+- [x] Incomplete days visibly excluded from the average
 
 **Month view**
-- [ ] Month view layout + month navigation
-- [ ] Per-day index chart
-- [ ] The two component averages plotted separately
-- [ ] Ultra-processed calorie share over time
-- [ ] Comparative copy shown only when the comparison fields are present
+- [x] Month view layout + month navigation
+- [x] Per-day index chart
+- [x] The two component averages plotted separately
+- [x] Ultra-processed calorie share over time
+- [x] Comparative copy shown only when the comparison fields are present
 
 **Suggestions**
 - [x] Rank own suggestions by recency + frequency against the seed

@@ -1,9 +1,10 @@
-import { CalendarDays, House, Settings } from 'lucide-react';
+import { CalendarDays, House, Settings, TrendingUp } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router';
 
 const NAV = [
   { to: '/', label: 'Home', Icon: House },
   { to: '/day', label: 'Day', Icon: CalendarDays },
+  { to: '/trends', label: 'Trends', Icon: TrendingUp },
   { to: '/settings', label: 'Settings', Icon: Settings },
 ] as const;
 
