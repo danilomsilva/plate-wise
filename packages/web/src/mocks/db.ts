@@ -1,11 +1,19 @@
 import type {
   DailyScore,
   Entry,
+  HouseholdInvite,
   HouseholdSummary,
   Profile,
   ResolvedItem,
   Slot,
 } from '@platewise/shared';
+
+export interface MockHousehold {
+  id: string;
+  name: string;
+  owner_user_id: string;
+  members: { user_id: string; joined_at: string }[];
+}
 
 export interface MockUser {
   password: string;
@@ -44,9 +52,23 @@ class MockDb {
   readonly sessions = new Map<string, string>();
   readonly entries = new Map<string, Entry>();
   readonly dailyScores = new Map<string, MockDailyScore>(); // keyed by YYYY-MM-DD
+  readonly households = new Map<string, MockHousehold>();
+  readonly invites = new Map<string, HouseholdInvite>();
 
   scoreFor(date: string): MockDailyScore | undefined {
     return this.dailyScores.get(date);
+  }
+
+  householdOf(userId: string): MockHousehold | undefined {
+    for (const h of this.households.values()) {
+      if (h.members.some((m) => m.user_id === userId)) return h;
+    }
+    return undefined;
+  }
+
+  userById(userId: string): MockUser | undefined {
+    for (const u of this.users.values()) if (u.profile.id === userId) return u;
+    return undefined;
   }
 
   findUser(email: string): MockUser | undefined {
@@ -184,9 +206,32 @@ function seedDb(): void {
     onboarding_complete: true,
   };
 
+  // A second household member, for household-suggestion testing.
+  const partner = db.createUser('partner@platewise.test', 'partner1234');
+  partner.profile = {
+    ...partner.profile,
+    display_name: 'Sam',
+    date_of_birth: '1988-06-15',
+    sex_at_birth: 'male',
+    height_cm: 178,
+    weight_kg: 78,
+    activity_level: 'active',
+    maintenance_kcal: 2600,
+    onboarding_complete: true,
+  };
+
   const userId = user.profile.id;
   const today = isoDate(new Date());
   const yesterday = isoDate(new Date(Date.now() - 86_400_000));
+
+  seedEntry(partner.profile.id, yesterday, 'dinner', 20, [
+    { name: 'Roast chicken', quantity: 180, unit: 'g', kcal: 380, food_group: 'meat' },
+    { name: 'Potatoes, boiled', quantity: 200, unit: 'g', kcal: 174, food_group: 'vegetables' },
+    { name: 'Broccoli', quantity: 100, unit: 'g', kcal: 34, food_group: 'vegetables' },
+  ]);
+  seedEntry(partner.profile.id, today, 'dinner', 19, [
+    { name: 'Pasta with tomato sauce', quantity: 320, unit: 'g', kcal: 470, food_group: 'grains' },
+  ]);
 
   seedEntry(userId, today, 'breakfast', 8, [
     { name: 'Porridge with milk', quantity: 250, unit: 'g', kcal: 225, food_group: 'grains' },
