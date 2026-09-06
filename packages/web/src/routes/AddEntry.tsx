@@ -5,11 +5,9 @@ import { ScreenLayout } from '../components/ScreenLayout';
 import { SlotPicker } from '../components/SlotPicker';
 import { ApiClientError } from '../lib/api';
 import { parseEntry, slotForHour, slotLabel } from '../lib/entries';
+import { formatTime } from '../lib/format';
 
 const EXAMPLES = ['chicken salad sandwich and an apple', '200g rice, black beans, a fried egg'];
-
-const timeLabel = (d: Date): string =>
-  d.toLocaleTimeString('en-IE', { hour: '2-digit', minute: '2-digit', hour12: false });
 
 export function AddEntry() {
   const navigate = useNavigate();
@@ -41,7 +39,7 @@ export function AddEntry() {
     return (
       <ScreenLayout>
         <p className="text-[11px] uppercase tracking-[0.14em] text-ink-muted">
-          {slotLabel(slot)} · Today · {timeLabel(now)}
+          {slotLabel(slot)} · Today · {formatTime(now)}
         </p>
         <p className="mt-[18px] text-[24px] leading-[1.35] tracking-[-0.015em] text-ink text-pretty">
           &ldquo;{trimmed}&rdquo;
@@ -71,7 +69,7 @@ export function AddEntry() {
       }
     >
       <SlotPicker value={slot} onChange={setSlot} />
-      <p className="mt-1 text-[14px] text-ink-muted">Today · {timeLabel(now)}</p>
+      <p className="mt-1 text-[14px] text-ink-muted">Today · {formatTime(now)}</p>
 
       <div className="mt-6 flex gap-[22px] border-b border-hairline-soft">
         <span className="border-b-2 border-accent pb-2.5 text-[15px] font-semibold text-ink">

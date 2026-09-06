@@ -155,11 +155,11 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 - [x] Error state — message shown, typed text preserved and editable
 
 **Confirm screen — display**
-- [ ] Confirm screen layout — item list, sticky running total, primary/secondary actions
-- [ ] Item row — name, quantity + unit, kcal
-- [ ] "Assumed quantity" marker on the relevant rows
-- [ ] "Estimated" marker on unmatched rows
-- [ ] Running total, rounded to `KCAL_ROUNDING` (50)
+- [x] Confirm screen layout — item list, sticky running total, primary/secondary actions
+- [x] Item row — name, quantity + unit, kcal
+- [x] "Assumed quantity" marker on the relevant rows
+- [x] "Estimated" marker on unmatched rows
+- [x] Running total, rounded to `KCAL_ROUNDING` (50)
 
 **Confirm screen — editing (each interaction separately)**
 - [ ] Inline edit of an item's quantity
