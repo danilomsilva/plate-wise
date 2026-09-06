@@ -370,9 +370,9 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 - [ ] Retry affordance where safe
 
 **Reset & deletion flows**
-- [ ] Password-reset request screen → `POST /auth/reset`
-- [ ] Password-reset confirm screen (token + new password) → `POST /auth/reset/confirm`
-- [ ] Account-deletion flow → mock teardown → routed to a signed-out state
+- [x] Password-reset request screen → `POST /auth/reset`
+- [x] Password-reset confirm screen (token + new password) → `POST /auth/reset/confirm`
+- [x] Account-deletion flow → mock teardown → routed to a signed-out state
 
 *Done when: no screen has an undefined state; deletion and reset flows complete on mocks.*
 
