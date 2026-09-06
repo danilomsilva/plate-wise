@@ -6,11 +6,13 @@ import { TextField } from '../components/TextField';
 import { ApiClientError } from '../lib/api';
 import { signup } from '../lib/auth';
 import { isEmail, MIN_PASSWORD } from '../lib/validation';
+import { useSession } from '../session/session';
 
 type Errors = { email?: string; password?: string; confirm?: string };
 
 export function SignUp() {
   const navigate = useNavigate();
+  const { refresh } = useSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -31,6 +33,7 @@ export function SignUp() {
     setFormError(null);
     try {
       await signup({ email: email.trim(), password });
+      await refresh();
       navigate('/onboarding');
     } catch (err) {
       setFormError(err instanceof ApiClientError ? err.message : 'Something went wrong.');

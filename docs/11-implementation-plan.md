@@ -122,9 +122,9 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 - [x] Onboarding submit — `PATCH /me`, then route to Home
 
 **Guarding & persistence**
-- [ ] Route guard: no session → redirect to Sign in
-- [ ] Route guard: session but onboarding incomplete → redirect to onboarding
-- [ ] On app load, call `GET /me` to restore the signed-in state
+- [x] Route guard: no session → redirect to Sign in (→ `/welcome`, the design's front door)
+- [x] Route guard: session but onboarding incomplete → redirect to onboarding
+- [x] On app load, call `GET /me` to restore the signed-in state
 
 **Settings (minimal)**
 - [ ] Settings screen shell with a read-only profile section
