@@ -40,11 +40,11 @@ flowchart LR
 *Goal: the app shell runs and a mocked API call round-trips through MSW.*
 
 **Monorepo root**
-- [ ] Create the repo root `package.json` — `"private": true`, `workspaces: ["packages/*"]`
-- [ ] Add `.gitignore`, `.nvmrc`, and `engines.node` in the root `package.json`
-- [ ] Add `tsconfig.base.json` with the shared compiler options
-- [ ] Add ESLint + Prettier config at the root
-- [ ] Add the CI workflow: `lint`, `typecheck`, `test` on every push
+- [x] Create the repo root `package.json` — `"private": true`, `workspaces: ["packages/*"]`
+- [x] Add `.gitignore`, `.nvmrc`, and `engines.node` in the root `package.json`
+- [x] Add `tsconfig.base.json` with the shared compiler options
+- [x] Add ESLint + Prettier config at the root
+- [x] Add the CI workflow: `lint`, `typecheck`, `test` on every push
 
 **`packages/shared`**
 - [ ] Create `packages/shared` with its `package.json` and a `tsconfig.json` that extends the base (source-only, no build step)
