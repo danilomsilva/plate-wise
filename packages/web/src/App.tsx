@@ -1,7 +1,13 @@
-import type { Health } from '@platewise/shared';
-
-const health: Health = { status: 'ok' };
+import { Routes, Route } from 'react-router';
+import { Layout } from './components/Layout';
+import { Home } from './routes/Home';
 
 export default function App() {
-  return <h1>Platewise — {health.status}</h1>;
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<Home />} />
+      </Route>
+    </Routes>
+  );
 }
