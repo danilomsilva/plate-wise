@@ -148,11 +148,11 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 - [x] Add an artificial delay and an error-trigger keyword for state testing
 
 **Add entry screen**
-- [ ] Slot picker component — four options, current slot preselected by time of day
-- [ ] Free-text meal input with a submit action
-- [ ] Wire submit → `POST /entries/parse` → navigate to the confirm screen with the result
-- [ ] Loading state while parsing
-- [ ] Error state — message shown, typed text preserved and editable
+- [x] Slot picker component — four options, current slot preselected by time of day
+- [x] Free-text meal input with a submit action
+- [x] Wire submit → `POST /entries/parse` → navigate to the confirm screen with the result
+- [x] Loading state while parsing
+- [x] Error state — message shown, typed text preserved and editable
 
 **Confirm screen — display**
 - [ ] Confirm screen layout — item list, sticky running total, primary/secondary actions
