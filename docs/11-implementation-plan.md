@@ -382,16 +382,16 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 
 - [ ] Walk every screen on mocks and list UX issues
 - [ ] Fix the UX issues
-- [ ] Diff the MSW handlers against [`09-api.md`](09-api.md) — every path, method, status
-- [ ] Diff the `packages/shared` types against `09-api.md` request/response shapes
-- [ ] Reconcile each mismatch in the shared type + handler + doc together
+- [x] Diff the MSW handlers against [`09-api.md`](09-api.md) — every path, method, status
+- [x] Diff the `packages/shared` types against `09-api.md` request/response shapes
+- [x] Reconcile each mismatch in the shared type + handler + doc together
 - [ ] Component test: confirm-screen quantity math and total rounding
 - [ ] Component test: assumed / estimated markers render correctly
 - [ ] Component test: route guard redirects
 - [ ] Flow test: parse → confirm → save (MSW-backed)
 - [ ] Accessibility pass — labels, focus order, contrast
 - [ ] Mobile-viewport pass — no horizontal scroll, tap-target sizes
-- [ ] Record any endpoint whose shape is still uncertain
+- [x] Record any endpoint whose shape is still uncertain
 - [ ] Mark the contract frozen
 
 *Done when: the app is fully usable on mocks and the API contract is settled.*

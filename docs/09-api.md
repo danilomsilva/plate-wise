@@ -25,6 +25,12 @@ request and response bodies are JSON. Types mirror `packages/shared`.
 - **Recompute:** any route that writes an entry synchronously recomputes the
   affected date and the following 13 days before responding.
 
+## Health
+
+| Route | Body | Result |
+|---|---|---|
+| `GET /health` | — | `{ status: "ok" }`. No auth. Used by the client to show API reachability. |
+
 ## Auth
 
 | Route | Body | Result |
@@ -40,40 +46,42 @@ request and response bodies are JSON. Types mirror `packages/shared`.
 | Route | Body | Result |
 |---|---|---|
 | `GET /me` | — | `{ profile, household }`. `profile` includes `display_name`, `maintenance_kcal`, and `onboarding_complete` (drives the onboarding route guard); `household` is a `HouseholdSummary` or `null`. |
-| `PATCH /me` | any of `display_name, date_of_birth, sex_at_birth, height_cm, weight_kg, activity_level, timezone` | Updates the profile. If an energy-equation field changed, recomputes `maintenance_kcal` and re-scores affected days. |
+| `PATCH /me` | any of `display_name, date_of_birth, sex_at_birth, height_cm, weight_kg, activity_level, timezone` | Updates the profile. If an energy-equation field changed, recomputes `maintenance_kcal` and re-scores affected days. Returns the updated `{ profile, household }`. |
+| `DELETE /me` | — | Deletes the account: the user, their sessions, entries, and household membership (ownership passes to the oldest remaining member, or the household is deleted if they were the last). `204`, clears the cookie. |
 
 ## Entries
 
 | Route | Body / query | Result |
 |---|---|---|
-| `POST /entries/parse` | `{ slot, text }` | Runs extraction + resolution. Returns resolved items, **unsaved**. Never persists. |
-| `POST /entries` | `{ slot, date, logged_at, source, copied_from_entry_id?, items[] }` | Saves the confirmed entry and items. `source` is `typed`, `repeat`, or `household`; `copied_from_entry_id` is set for the latter two. Triggers recompute. |
-| `GET /entries?date=YYYY-MM-DD` | — | The caller's entries for that date, with items. |
-| `PATCH /entries/:id` | any of `slot, date, logged_at, items[]` | Updates the entry. Triggers recompute for the old and new dates and 13 days forward of each. |
-| `DELETE /entries/:id` | — | Deletes the entry and items. Triggers recompute. |
+| `POST /entries/parse` | `{ slot, text }` | Runs extraction + resolution. Returns `{ items }` (resolved items), **unsaved**. Never persists. |
+| `POST /entries` | `{ slot, date, logged_at, source, copied_from_entry_id?, items[] }` | Saves the confirmed entry and items. `source` is `typed`, `repeat`, or `household`; `copied_from_entry_id` is set for the latter two. Returns the created `Entry` (`201`). Triggers recompute. |
+| `GET /entries?date=YYYY-MM-DD` | — | `{ date, entries, total_kcal }` — the caller's entries for that date, each with items. |
+| `PATCH /entries/:id` | any of `slot, date, logged_at, items[]` | Updates the entry, returns it. Triggers recompute for the old and new dates and 13 days forward of each. |
+| `DELETE /entries/:id` | — | Deletes the entry and items. `204`. Triggers recompute. |
 | `GET /entries/suggestions?slot=` | — | Confirm-screen-ready item lists for that slot: the caller's own recent and frequent meals, plus meals other household members logged within `SUGGESTIONS_HOUSEHOLD_LOOKBACK_DAYS`. Each carries `source_entry_id`, and household ones also `logged_by` (display name) and `logged_at`. No LLM call. |
 
 ## Scores
 
 | Route | Query | Result |
 |---|---|---|
-| `GET /scores/day` | `date=YYYY-MM-DD` | The `daily_scores` row plus the per-item breakdown behind it. |
+| `GET /scores/day` | `date=YYYY-MM-DD` | `{ score, breakdown }` — the `daily_scores` row plus the per-item NOVA / variety breakdown behind it. |
 | `GET /scores/week` | `start=YYYY-MM-DD` | Seven days from `start`: each day's index and `complete` flag, the average over complete days, best and worst complete day. |
-| `GET /scores/month` | `month=YYYY-MM` | Per-day indexes, the two component averages over complete days, and the ultra-processed calorie share across the month. |
+| `GET /scores/month` | `month=YYYY-MM` | Per-day indexes (with each day's calorie and quality components and ultra-processed share), the two component averages over complete days, and the average ultra-processed calorie share across the month. |
 
-Comparative figures (for example month-on-month change) are returned only when
-two full comparable periods with enough complete days exist. Otherwise the
-comparison fields are omitted — never estimated from a thin baseline.
+Comparative figures (`comparison: { previous_average, delta }` on the week and
+month responses) are returned only when two full comparable periods with enough
+complete days exist. Otherwise the field is omitted — never estimated from a
+thin baseline.
 
 ## Household
 
 | Route | Body | Result |
 |---|---|---|
-| `GET /household` | — | The caller's household: `name`, `owner`, and members as `{ user_id, display_name, joined_at }`. `null` if the caller is in no household. Never any member's entries, totals, index, or trends. |
+| `GET /household` | — | The caller's household: `{ household: { id, name, owner_user_id }, members: [{ user_id, display_name, joined_at }], role: "owner" \| "member" }`. `null` if the caller is in no household. Never any member's entries, totals, index, or trends. |
 | `POST /household` | `{ name }` | Creates a household with the caller as owner and first member. Fails if the caller is already in one. |
 | `PATCH /household` | `{ name }` | Renames the household. Owner only. |
 | `POST /household/invites` | `{ email }` | Owner only. Creates a `pending` invite. Rejected past `HOUSEHOLD_MAX_MEMBERS`. |
-| `GET /household/invites` | — | For the owner: outstanding invites for their household. For any user: `pending` invites addressed to their email. |
+| `GET /household/invites` | — | `{ outgoing, incoming }`. `outgoing`: the owner's household's `pending` invites (empty for non-owners). `incoming`: `pending` invites addressed to the caller's email. |
 | `DELETE /household/invites/:id` | — | Owner revokes a `pending` invite. |
 | `POST /household/invites/:id/accept` | `{ leave_current?: boolean }` | Joins the household. If the caller is already in one, requires `leave_current: true`. |
 | `POST /household/invites/:id/decline` | — | Marks the invite `declined`. |
