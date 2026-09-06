@@ -17,6 +17,8 @@ UI, IBM Plex Mono for figures only. Implemented as Tailwind v4 `@theme` tokens i
 | `ink-muted` | `#8E887C` | captions, hints, meta |
 | `ink-faint` | `#A6A093` | placeholder text |
 | `icon` | `#6E6862` | glyphs (back arrow) |
+| `keypad-tray` | `#EFEAE0` | numeric keypad tray |
+| `keypad-key-muted` | `#E9E3D8` | keypad backspace + inactive cell |
 | `accent` | `#3F6B52` | primary action, links, selection, band fill |
 | `accent-hover` | `#2F5240` | link / button hover |
 | `danger` | `#9E3B2E` | form error text (no design token — warm-red fill-in) |

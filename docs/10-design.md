@@ -53,11 +53,14 @@ Live in `packages/web/src/components/`. Each maps to a spec in
 
 | Component | Covers |
 |---|---|
-| `ScreenLayout` | The mobile screen shell — optional back header, scrollable body, pinned footer action bar; constrained + centred on desktop. |
+| `ScreenLayout` | The mobile screen shell — optional back header + `headerRight` slot, scrollable body, pinned footer action bar; constrained + centred on desktop. |
 | `Button` | The primary action button (52px, accent, `rounded-field`). |
 | `TextField` | The text input (raised surface, hairline border, `sr-only` label + placeholder). |
-| `ProgressDots` | Onboarding step dots. |
-| *(more added as screens need them — choice card, slider, reference band, index band)* |
+| `StepHeading` | A screen title + optional plain-prose reason sentence. |
+| `ProgressDots` | Onboarding step dots (6px, current filled). |
+| `ChoiceCardGroup` | Single-select card row (radio-group semantics). |
+| `NumericKeypad` | The in-screen numeric pad for height / weight (no OS keyboard). |
+| *(more added as screens need them — slider, reference band, index band)* |
 
 ## Screen ↔ mockup map
 
