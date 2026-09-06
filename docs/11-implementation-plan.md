@@ -180,20 +180,20 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 *Goal: the full daily loop end to end on mocks — calories only, no scoring.*
 
 **Shared types**
-- [ ] `EntryItem` — resolved item + id + `food_id?`
-- [ ] `EntrySource` union — `typed | repeat | household`
-- [ ] `Entry` — id, user_id, date, slot, logged_at, source, `copied_from_entry_id?`, items, timestamps
-- [ ] `SaveEntryBody`
-- [ ] `DayEntries` — entries for a date + a day total
-- [ ] `Suggestion` — a confirm-ready item list + `source_entry_id`, optional `logged_by` / `logged_at`
+- [x] `EntryItem` — resolved item + id + `food_id?`
+- [x] `EntrySource` union — `typed | repeat | household`
+- [x] `Entry` — id, user_id, date, slot, logged_at, source, `copied_from_entry_id?`, items, timestamps
+- [x] `SaveEntryBody`
+- [x] `DayEntries` — entries for a date + a day total
+- [x] `Suggestion` — a confirm-ready item list + `source_entry_id`, optional `logged_by` / `logged_at`
 
 **MSW entries**
-- [ ] Extend the mock store with an entries collection keyed by user + date
-- [ ] Handler: `POST /entries` — persist, assign id/timestamps, derive `date`
-- [ ] Handler: `GET /entries?date=` — that date's entries + total
-- [ ] Handler: `PATCH /entries/:id`
-- [ ] Handler: `DELETE /entries/:id`
-- [ ] Handler: `GET /entries/suggestions?slot=` — own recent + frequent (no household yet)
+- [x] Extend the mock store with an entries collection keyed by user + date
+- [x] Handler: `POST /entries` — persist, assign id/timestamps, derive `date`
+- [x] Handler: `GET /entries?date=` — that date's entries + total
+- [x] Handler: `PATCH /entries/:id`
+- [x] Handler: `DELETE /entries/:id`
+- [x] Handler: `GET /entries/suggestions?slot=` — own recent + frequent (no household yet)
 
 **Save flow**
 - [ ] Wire the confirm screen "Save" → `POST /entries` → navigate to the day view
