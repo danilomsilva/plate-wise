@@ -1,8 +1,14 @@
-import type { DailyScore, DayScoreResponse } from '@platewise/shared';
+import type { DailyScore, DayScoreResponse, MonthScores, WeekScores } from '@platewise/shared';
 import { apiClient } from './api';
 
 export const getDayScore = (date: string): Promise<DayScoreResponse> =>
   apiClient<DayScoreResponse>(`/scores/day?date=${date}`);
+
+export const getWeekScores = (start: string): Promise<WeekScores> =>
+  apiClient<WeekScores>(`/scores/week?start=${start}`);
+
+export const getMonthScores = (month: string): Promise<MonthScores> =>
+  apiClient<MonthScores>(`/scores/month?month=${month}`);
 
 /** One plain-English line summarising a complete day's index. */
 export function indexRead(s: DailyScore): string {

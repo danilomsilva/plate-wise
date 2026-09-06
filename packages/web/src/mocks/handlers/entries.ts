@@ -243,6 +243,7 @@ const notFound = () => error(404, 'not_found', 'Entry not found.');
 
 const uid = () => crypto.randomUUID();
 const today = () => new Date().toISOString().slice(0, 10);
+const SUGGESTIONS_MAX = 6;
 const entryKcal = (e: Entry) => e.items.reduce((sum, it) => sum + it.kcal, 0);
 const mealLabel = (items: { name: string }[]) => items.map((i) => i.name).join(', ');
 
@@ -360,9 +361,15 @@ export const entriesHandlers = [
         else byLabel.set(key, { entry, count: 1 });
       }
 
+      // Rank by frequency, then recency; a meal logged in the last 3 days gets a
+      // small nudge so a fresh favourite can lead an older frequent one.
+      const now = Date.now();
+      const rank = (r: { entry: Entry; count: number }) =>
+        r.count + (now - Date.parse(r.entry.logged_at) < 3 * 86_400_000 ? 0.5 : 0);
+
       const suggestions: Suggestion[] = [...byLabel.values()]
-        .sort((a, b) => b.count - a.count || b.entry.logged_at.localeCompare(a.entry.logged_at))
-        .slice(0, 6)
+        .sort((a, b) => rank(b) - rank(a) || b.entry.logged_at.localeCompare(a.entry.logged_at))
+        .slice(0, SUGGESTIONS_MAX)
         .map(({ entry, count }) => ({
           source_entry_id: entry.id,
           slot: entry.slot,

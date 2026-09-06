@@ -1,9 +1,22 @@
-import type { Entry, HouseholdSummary, Profile, ResolvedItem, Slot } from '@platewise/shared';
+import type {
+  DailyScore,
+  Entry,
+  HouseholdSummary,
+  Profile,
+  ResolvedItem,
+  Slot,
+} from '@platewise/shared';
 
 export interface MockUser {
   password: string;
   profile: Profile;
   household: HouseholdSummary | null;
+}
+
+/** A seeded historical score row; carries the ultra-processed share the live
+ *  scorer derives from items but seeded rows store directly. */
+export interface MockDailyScore extends DailyScore {
+  upf_share: number;
 }
 
 function id(): string {
@@ -30,6 +43,11 @@ class MockDb {
   readonly users = new Map<string, MockUser>();
   readonly sessions = new Map<string, string>();
   readonly entries = new Map<string, Entry>();
+  readonly dailyScores = new Map<string, MockDailyScore>(); // keyed by YYYY-MM-DD
+
+  scoreFor(date: string): MockDailyScore | undefined {
+    return this.dailyScores.get(date);
+  }
 
   findUser(email: string): MockUser | undefined {
     return this.users.get(email.toLowerCase());
@@ -83,6 +101,35 @@ export const db = new MockDb();
 
 function isoDate(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
+
+/** ~6 weeks of historical daily scores with gentle variation and a few
+ *  deliberately incomplete days (excluded from every average). */
+function seedScores(): void {
+  const base = new Date();
+  for (let i = 1; i <= 44; i += 1) {
+    const d = new Date(base.getTime() - i * 86_400_000);
+    const date = isoDate(d);
+    const complete = i % 9 !== 0;
+    const calorie = clamp(Math.round(34 + 12 * Math.sin(i / 3) + (i % 5) - 2), 8, 50);
+    const quality = clamp(Math.round(30 + 12 * Math.sin(i / 4 + 1)), 6, 50);
+    const index = clamp(calorie + quality, 0, 100);
+    db.dailyScores.set(date, {
+      date,
+      index,
+      calorie_component: calorie,
+      quality_component: quality,
+      nova_subscore: clamp(quality * 2, 0, 100),
+      variety_subscore: null,
+      total_kcal: 2100 + ((i % 7) - 3) * 130,
+      maintenance_kcal_at_time: 2100,
+      complete,
+      nova_confidence: i % 11 === 0 ? 0.45 : Math.min(0.95, 0.7 + (i % 3) * 0.1),
+      upf_share: clamp(0.14 + 0.34 * Math.abs(Math.sin(i / 4)), 0, 0.7),
+    });
+  }
 }
 
 type SeedItem = Pick<ResolvedItem, 'name' | 'quantity' | 'unit' | 'kcal'> & Partial<ResolvedItem>;
@@ -158,3 +205,4 @@ function seedDb(): void {
 }
 
 seedDb();
+seedScores();

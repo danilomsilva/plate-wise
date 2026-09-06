@@ -190,3 +190,39 @@ export interface DayScoreResponse {
   score: DailyScore;
   breakdown: ScoreBreakdown;
 }
+
+export interface DayIndex {
+  date: string; // YYYY-MM-DD
+  index: number;
+  complete: boolean;
+}
+
+/** Populated only when two full comparable periods exist in the history. */
+export interface Comparison {
+  previous_average: number;
+  delta: number; // current period average − previous
+}
+
+export interface WeekScores {
+  start: string; // YYYY-MM-DD, first day of the 7
+  days: DayIndex[];
+  average: number | null; // mean index over complete days
+  best: DayIndex | null;
+  worst: DayIndex | null;
+  comparison?: Comparison;
+}
+
+export interface MonthPoint extends DayIndex {
+  calorie_component: number;
+  quality_component: number;
+  upf_share: number; // 0–1
+}
+
+export interface MonthScores {
+  month: string; // YYYY-MM
+  days: MonthPoint[];
+  calorie_component_avg: number | null;
+  quality_component_avg: number | null;
+  upf_share_avg: number | null;
+  comparison?: Comparison;
+}
