@@ -4,6 +4,7 @@ import type { Sex } from '@platewise/shared';
 import { Button } from '../components/Button';
 import { ProgressDots } from '../components/ProgressDots';
 import { ScreenLayout } from '../components/ScreenLayout';
+import { ActivityStep } from './onboarding/ActivityStep';
 import { DobStep } from './onboarding/DobStep';
 import { HeightStep } from './onboarding/HeightStep';
 import { NameStep } from './onboarding/NameStep';
@@ -11,6 +12,7 @@ import { SexStep } from './onboarding/SexStep';
 import { WeightStep } from './onboarding/WeightStep';
 
 const STEPS = ['name', 'dob', 'sex', 'height', 'weight', 'activity'] as const;
+const TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 function ageFromIso(iso: string): number | null {
   if (!iso) return null;
@@ -32,6 +34,7 @@ export function Onboarding() {
   const [sex, setSex] = useState<Sex | null>(null);
   const [heightCm, setHeightCm] = useState('');
   const [weightKg, setWeightKg] = useState('');
+  const [activityIndex, setActivityIndex] = useState(2);
 
   const age = ageFromIso(dob);
   const h = Number(heightCm);
@@ -57,7 +60,7 @@ export function Onboarding() {
       footer={
         usesKeypad ? undefined : (
           <Button onClick={next} disabled={!valid[current]}>
-            Continue
+            {current === 'activity' ? 'See my estimate' : 'Continue'}
           </Button>
         )
       }
@@ -82,9 +85,7 @@ export function Onboarding() {
         />
       )}
       {current === 'activity' && (
-        <h1 className="text-[26px] font-semibold tracking-[-0.015em] text-ink">
-          Step {step + 1}: {current}
-        </h1>
+        <ActivityStep index={activityIndex} onChange={setActivityIndex} timezone={TIMEZONE} />
       )}
     </ScreenLayout>
   );
