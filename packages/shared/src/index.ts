@@ -226,3 +226,50 @@ export interface MonthScores {
   upf_share_avg: number | null;
   comparison?: Comparison;
 }
+
+export interface Household {
+  id: string;
+  name: string;
+  owner_user_id: string;
+}
+
+export interface HouseholdMember {
+  user_id: string;
+  display_name: string;
+  joined_at: string;
+}
+
+export type InviteStatus = 'pending' | 'accepted' | 'declined' | 'revoked';
+
+export interface HouseholdInvite {
+  id: string;
+  email: string;
+  household_id: string;
+  household_name: string;
+  status: InviteStatus;
+  created_at: string;
+}
+
+export interface HouseholdResponse {
+  household: Household;
+  members: HouseholdMember[];
+  role: 'owner' | 'member';
+}
+
+export interface HouseholdInvitesResponse {
+  outgoing: HouseholdInvite[]; // for the owner: their household's pending invites
+  incoming: HouseholdInvite[]; // pending invites addressed to the caller's email
+}
+
+export interface CreateHouseholdBody {
+  name: string;
+}
+export interface RenameHouseholdBody {
+  name: string;
+}
+export interface InviteBody {
+  email: string;
+}
+export interface AcceptInviteBody {
+  leave_current?: boolean;
+}

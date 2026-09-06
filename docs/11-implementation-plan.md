@@ -297,22 +297,22 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 *Goal: create / join / leave a household and see members' meals as suggestions.*
 
 **Shared types**
-- [ ] `Household` — id, name, owner user id
-- [ ] `HouseholdMember` — user id, display_name, joined_at
-- [ ] `HouseholdInvite` — id, email, status, created_at
+- [x] `Household` — id, name, owner user id
+- [x] `HouseholdMember` — user id, display_name, joined_at
+- [x] `HouseholdInvite` — id, email, status, created_at
 
 **MSW household store**
-- [ ] Add a household + members + invites to the mock store, plus a second mock user
-- [ ] Handler: `GET /household`
-- [ ] Handler: `POST /household` — create, caller = owner + first member
-- [ ] Handler: `PATCH /household` — rename, owner only
-- [ ] Handler: `POST /household/invites`
-- [ ] Handler: `GET /household/invites`
-- [ ] Handler: `DELETE /household/invites/:id`
-- [ ] Handler: `POST /household/invites/:id/accept` — with `leave_current` handling
-- [ ] Handler: `POST /household/invites/:id/decline`
-- [ ] Handler: `POST /household/leave` — including the owner → oldest-member transfer
-- [ ] Handler: `DELETE /household/members/:id`
+- [x] Add a household + members + invites to the mock store, plus a second mock user
+- [x] Handler: `GET /household`
+- [x] Handler: `POST /household` — create, caller = owner + first member
+- [x] Handler: `PATCH /household` — rename, owner only
+- [x] Handler: `POST /household/invites`
+- [x] Handler: `GET /household/invites`
+- [x] Handler: `DELETE /household/invites/:id`
+- [x] Handler: `POST /household/invites/:id/accept` — with `leave_current` handling
+- [x] Handler: `POST /household/invites/:id/decline`
+- [x] Handler: `POST /household/leave` — including the owner → oldest-member transfer
+- [x] Handler: `DELETE /household/members/:id`
 
 **MSW suggestions — household**
 - [ ] Extend `GET /entries/suggestions` to include the other member's recent meals
