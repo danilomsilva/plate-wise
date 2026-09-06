@@ -113,9 +113,9 @@ Welcome (first-visit) screen the design front-doors with, plus `/reset` and
 estimate reveal. Added a "display name" step (mockup has none but `Profile`
 needs it); dropped the mockup's step-7 partner invite (households → Settings).
 - [x] Onboarding shell — multi-step form frame with progress and back/next
-- [ ] Step: display name
-- [ ] Step: date of birth
-- [ ] Step: sex at birth, with the copy explaining why it is asked
+- [x] Step: display name
+- [x] Step: date of birth
+- [x] Step: sex at birth, with the copy explaining why it is asked
 - [ ] Step: height and weight
 - [ ] Step: activity level — the five options, each described
 - [ ] Step: timezone, defaulted from the device
