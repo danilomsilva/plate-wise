@@ -91,8 +91,8 @@ flowchart LR
 - [x] Handlers: `POST /auth/reset` and `POST /auth/reset/confirm` (accept-and-noop with realistic responses)
 
 **MSW profile**
-- [ ] Handler: `GET /me`
-- [ ] Handler: `PATCH /me` — merge fields, echo back, return a placeholder `maintenance_kcal`
+- [x] Handler: `GET /me`
+- [x] Handler: `PATCH /me` — merge fields, echo back, return a placeholder `maintenance_kcal`
 
 **Auth screens**
 - [ ] Sign in screen — email + password fields with client-side validation
