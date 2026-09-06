@@ -77,10 +77,10 @@ flowchart LR
 *Goal: sign up, sign in, onboard, and stay "signed in" across reloads — on mocks.*
 
 **Shared types**
-- [ ] Add `SignupBody`, `LoginBody`, `ResetBody`, `ResetConfirmBody`
-- [ ] Add `Sex` and `ActivityLevel` unions
-- [ ] Add the `Profile` type (all onboarding fields + `display_name` + `maintenance_kcal`)
-- [ ] Add `HouseholdSummary` (nullable; returned by `/me`)
+- [x] Add `SignupBody`, `LoginBody`, `ResetBody`, `ResetConfirmBody`
+- [x] Add `Sex` and `ActivityLevel` unions
+- [x] Add the `Profile` type (all onboarding fields + `display_name` + `maintenance_kcal`)
+- [x] Add `HouseholdSummary` (nullable; returned by `/me`)
 
 **MSW auth backbone**
 - [ ] Add the in-memory mock store module — users map, current session id

@@ -16,6 +16,8 @@ request and response bodies are JSON. Types mirror `packages/shared`.
   ```json
   { "error": { "code": "string", "message": "human readable", "details": {} } }
   ```
+- **Field names** in request and response bodies are `snake_case`, matching the
+  data model.
 - **Dates:** `date` parameters and fields are `YYYY-MM-DD`, interpreted in the
   user's profile timezone. Body timestamps are ISO 8601 UTC.
 - **Calories:** returned unrounded; the client rounds to `KCAL_ROUNDING` (50)
@@ -37,7 +39,7 @@ request and response bodies are JSON. Types mirror `packages/shared`.
 
 | Route | Body | Result |
 |---|---|---|
-| `GET /me` | — | The profile, including `display_name` and `maintenance_kcal`, and the caller's household summary (or `null`). |
+| `GET /me` | — | `{ profile, household }`. `profile` includes `display_name`, `maintenance_kcal`, and `onboarding_complete` (drives the onboarding route guard); `household` is a `HouseholdSummary` or `null`. |
 | `PATCH /me` | any of `display_name, date_of_birth, sex_at_birth, height_cm, weight_kg, activity_level, timezone` | Updates the profile. If an energy-equation field changed, recomputes `maintenance_kcal` and re-scores affected days. |
 
 ## Entries
