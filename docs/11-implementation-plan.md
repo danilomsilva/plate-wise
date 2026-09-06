@@ -119,7 +119,7 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 - [x] Step: height and weight
 - [x] Step: activity level — the five options, each described
 - [x] Step: timezone, defaulted from the device
-- [ ] Onboarding submit — `PATCH /me`, then route to Home
+- [x] Onboarding submit — `PATCH /me`, then route to Home
 
 **Guarding & persistence**
 - [ ] Route guard: no session → redirect to Sign in

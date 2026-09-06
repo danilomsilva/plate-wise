@@ -4,8 +4,11 @@ import type { Sex } from '@platewise/shared';
 import { Button } from '../components/Button';
 import { ProgressDots } from '../components/ProgressDots';
 import { ScreenLayout } from '../components/ScreenLayout';
-import { ActivityStep } from './onboarding/ActivityStep';
+import { ApiClientError } from '../lib/api';
+import { updateProfile } from '../lib/profile';
+import { ACTIVITY_LEVELS, ActivityStep } from './onboarding/ActivityStep';
 import { DobStep } from './onboarding/DobStep';
+import { EstimateReveal } from './onboarding/EstimateReveal';
 import { HeightStep } from './onboarding/HeightStep';
 import { NameStep } from './onboarding/NameStep';
 import { SexStep } from './onboarding/SexStep';
@@ -36,6 +39,10 @@ export function Onboarding() {
   const [weightKg, setWeightKg] = useState('');
   const [activityIndex, setActivityIndex] = useState(2);
 
+  const [maintenanceKcal, setMaintenanceKcal] = useState<number | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
   const age = ageFromIso(dob);
   const h = Number(heightCm);
   const w = Number(weightKg);
@@ -45,7 +52,7 @@ export function Onboarding() {
     sex: sex !== null,
     height: h >= 80 && h <= 250,
     weight: w >= 25 && w <= 400,
-    activity: true, // built in 5b-iii
+    activity: true,
   };
 
   const current = STEPS[step] ?? STEPS[0];
@@ -53,14 +60,47 @@ export function Onboarding() {
   const back = () => (step === 0 ? navigate('/welcome') : setStep((s) => s - 1));
   const next = () => (step === STEPS.length - 1 ? navigate('/') : setStep((s) => s + 1));
 
+  async function submit() {
+    if (sex === null) return;
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const res = await updateProfile({
+        display_name: displayName.trim(),
+        date_of_birth: dob,
+        sex_at_birth: sex,
+        height_cm: Number(heightCm),
+        weight_kg: Number(weightKg),
+        activity_level: ACTIVITY_LEVELS[activityIndex]?.level ?? 'moderate',
+        timezone: TIMEZONE,
+      });
+      setMaintenanceKcal(res.profile.maintenance_kcal);
+    } catch (err) {
+      setSubmitError(err instanceof ApiClientError ? err.message : 'Something went wrong.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (maintenanceKcal !== null) {
+    return <EstimateReveal kcal={maintenanceKcal} onContinue={() => navigate('/')} />;
+  }
+
   return (
     <ScreenLayout
       onBack={back}
       headerRight={<ProgressDots total={STEPS.length} current={step} />}
       footer={
-        usesKeypad ? undefined : (
+        usesKeypad ? undefined : current === 'activity' ? (
+          <div className="space-y-2">
+            {submitError && <p className="text-[13px] text-danger">{submitError}</p>}
+            <Button onClick={submit} disabled={submitting}>
+              {submitting ? 'Working…' : 'See my estimate'}
+            </Button>
+          </div>
+        ) : (
           <Button onClick={next} disabled={!valid[current]}>
-            {current === 'activity' ? 'See my estimate' : 'Continue'}
+            Continue
           </Button>
         )
       }
