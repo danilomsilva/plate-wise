@@ -385,10 +385,10 @@ needs it); dropped the mockup's step-7 partner invite (households → Settings).
 - [x] Diff the MSW handlers against [`09-api.md`](09-api.md) — every path, method, status
 - [x] Diff the `packages/shared` types against `09-api.md` request/response shapes
 - [x] Reconcile each mismatch in the shared type + handler + doc together
-- [ ] Component test: confirm-screen quantity math and total rounding
-- [ ] Component test: assumed / estimated markers render correctly
-- [ ] Component test: route guard redirects
-- [ ] Flow test: parse → confirm → save (MSW-backed)
+- [x] Component test: confirm-screen quantity math and total rounding
+- [x] Component test: assumed / estimated markers render correctly
+- [x] Component test: route guard redirects
+- [x] Flow test: parse → confirm → save (MSW-backed)
 - [ ] Accessibility pass — labels, focus order, contrast
 - [ ] Mobile-viewport pass — no horizontal scroll, tap-target sizes
 - [x] Record any endpoint whose shape is still uncertain

@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "format": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "echo \"no packages yet\" && exit 0"
+    "test": "npm run test --workspaces --if-present"
   },
   "devDependencies": {
     "@eslint/js": "^9",
