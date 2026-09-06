@@ -1,7 +1,7 @@
-import type { Health } from '@platewise/shared';
-
-const health: Health = { status: 'ok' };
+import { useHealth } from '../hooks/useHealth';
 
 export function Home() {
-  return <p className="text-2xl font-bold text-emerald-600">Home — {health.status}</p>;
+  const health = useHealth();
+  const label = health.status === 'ready' ? health.data.status : health.status;
+  return <p className="text-2xl font-bold text-emerald-600">API health: {label}</p>;
 }
