@@ -1,1 +1,30 @@
 @import 'tailwindcss';
+
+/* Platewise design tokens — see design/TOKENS.md */
+@theme {
+  --font-sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+
+  --color-page: #f8f5ee;
+  --color-raised: #fdfcf7;
+  --color-hairline: #e4ded1;
+  --color-hairline-soft: #eae4d8;
+
+  --color-ink: #2e2b26;
+  --color-ink-quiet: #615c54;
+  --color-ink-muted: #8e887c;
+  --color-ink-faint: #a6a093;
+  --color-icon: #6e6862;
+
+  --color-accent: #3f6b52;
+  --color-accent-hover: #2f5240;
+  --color-danger: #9e3b2e;
+
+  --radius-field: 14px;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}

@@ -82,6 +82,12 @@ flowchart LR
 - [x] Add the `Profile` type (all onboarding fields + `display_name` + `maintenance_kcal`)
 - [x] Add `HouseholdSummary` (nullable; returned by `/me`)
 
+**Design foundation**
+- [x] Pull the Claude Design mockups into `design/*.dc.html` (+ `TOKENS.md`)
+- [x] Palette + type tokens from the design in `index.css` `@theme`
+- [x] Load IBM Plex Mono (figures only); set page background + antialiasing
+- [x] Repoint the existing Layout / Home to the tokens
+
 **MSW auth backbone**
 - [x] Add the in-memory mock store module — users map, current session id
 - [x] Simulate the session cookie in MSW — set on login/signup, cleared on logout, read per request

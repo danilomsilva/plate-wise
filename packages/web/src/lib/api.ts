@@ -31,5 +31,8 @@ export async function apiClient<T>(path: string, init?: RequestInit): Promise<T>
       body?.error.details,
     );
   }
+  if (!res.headers.get('content-type')?.includes('application/json')) {
+    return undefined as T;
+  }
   return (await res.json()) as T;
 }

@@ -2,3 +2,6 @@
 *.md
 package-lock.json
 **/mockServiceWorker.js
+
+# Claude Design mockups — mirrored verbatim, not our code
+design/
