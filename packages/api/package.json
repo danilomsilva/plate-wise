@@ -1,0 +1,22 @@
+{
+  "name": "@platewise/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsup",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "fastify": "^5",
+    "fastify-plugin": "^5"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "tsup": "^8",
+    "tsx": "^4"
+  }
+}
