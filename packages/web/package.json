@@ -12,12 +12,15 @@
   "dependencies": {
     "@platewise/shared": "*",
     "react": "^19",
-    "react-dom": "^19"
+    "react-dom": "^19",
+    "react-router": "^7"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^4",
+    "tailwindcss": "^4",
     "vite": "^7",
     "vite-tsconfig-paths": "^5"
   }

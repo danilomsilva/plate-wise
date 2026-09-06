@@ -56,9 +56,9 @@ flowchart LR
 - [x] Import `Health` from `packages/shared` in `web` to prove the alias resolves
 
 **Web foundations**
-- [ ] Add Tailwind to `web`; confirm one utility class renders
-- [ ] Add React Router; render a single placeholder route at `/`
-- [ ] Build the base layout shell — app frame with a header slot, a main content slot, and a bottom-nav slot (no nav items yet)
+- [x] Add Tailwind to `web`; confirm one utility class renders
+- [x] Add React Router; render a single placeholder route at `/`
+- [x] Build the base layout shell — app frame with a header slot, a main content slot, and a bottom-nav slot (no nav items yet)
 
 **Fetch client + MSW**
 - [ ] Add the typed `apiClient` — targets `/api`, returns parsed JSON or throws the shared error shape
