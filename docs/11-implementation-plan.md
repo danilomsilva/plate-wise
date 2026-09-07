@@ -425,8 +425,8 @@ the matching MSW handlers. The Phase 1 screens should not change.
 - [x] Add a typed accessor so nothing reads constants inline
 
 **Observability**
-- [ ] Initialise Sentry in `api`, tagged per `APP_ENV`
-- [ ] Request logging — method, path, status, user id; never bodies
+- [x] Initialise Sentry in `api`, tagged per `APP_ENV`
+- [x] Request logging — method, path, status, user id; never bodies
 
 **Cutover switch**
 - [ ] Wire `VITE_USE_MOCKS=0` so `web` proxies `/api` to `:3000`
