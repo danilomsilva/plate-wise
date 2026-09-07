@@ -1,5 +1,8 @@
 import { buildApp } from './app.js';
 import { assertDbReady, pool } from './db/index.js';
+import { initSentry } from './lib/sentry.js';
+
+initSentry();
 
 const app = buildApp();
 

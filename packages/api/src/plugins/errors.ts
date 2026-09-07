@@ -1,4 +1,5 @@
 import fp from 'fastify-plugin';
+import * as Sentry from '@sentry/node';
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
 import type { ApiError } from '@platewise/shared';
 
@@ -22,7 +23,10 @@ export const errorEnvelope = fp(
   (app, _opts, done) => {
     app.setErrorHandler((error: FastifyError, request: FastifyRequest, reply: FastifyReply) => {
       const status = error.validation ? 400 : (error.statusCode ?? 500);
-      if (status >= 500) request.log.error(error);
+      if (status >= 500) {
+        request.log.error(error);
+        Sentry.captureException(error); // no-op when Sentry was not initialised
+      }
 
       const code = error.validation
         ? 'bad_request'
