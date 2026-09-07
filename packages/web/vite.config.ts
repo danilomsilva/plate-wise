@@ -6,6 +6,20 @@ import tsconfigPaths from 'vite-tsconfig-paths';
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), tsconfigPaths()],
+  // One root .env serves both packages (see .env.example); Vite's default
+  // envDir is the package dir, which has none.
+  envDir: '../..',
+  server: {
+    // VITE_USE_MOCKS=0 → every /api call falls through MSW to the real API.
+    // Fastify has no /api prefix, so strip it here (prod ingress is a B9 task).
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/api/, ''),
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     globals: true,

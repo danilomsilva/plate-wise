@@ -429,8 +429,8 @@ the matching MSW handlers. The Phase 1 screens should not change.
 - [x] Request logging — method, path, status, user id; never bodies
 
 **Cutover switch**
-- [ ] Wire `VITE_USE_MOCKS=0` so `web` proxies `/api` to `:3000`
-- [ ] Verify `web` (mocks off) renders the health value from real Fastify + Postgres
+- [x] Wire `VITE_USE_MOCKS=0` so `web` proxies `/api` to `:3000`
+- [x] Verify `web` (mocks off) renders the health value from real Fastify + Postgres
 
 *Done when: the real health round-trip works with MSW disabled.*
 
