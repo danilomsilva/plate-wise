@@ -421,8 +421,8 @@ the matching MSW handlers. The Phase 1 screens should not change.
 - [x] `npm run db:migrate` applies it; prove a read at startup
 
 **Config**
-- [ ] Create `src/config/` and port every constant from [`06-config.md`](06-config.md)
-- [ ] Add a typed accessor so nothing reads constants inline
+- [x] Create `src/config/` and port every constant from [`06-config.md`](06-config.md)
+- [x] Add a typed accessor so nothing reads constants inline
 
 **Observability**
 - [ ] Initialise Sentry in `api`, tagged per `APP_ENV`
