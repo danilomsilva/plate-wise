@@ -439,29 +439,29 @@ the matching MSW handlers. The Phase 1 screens should not change.
 *Goal: sign-up → onboarding → reload works against the real backend.*
 
 **Migrations**
-- [ ] Migration: `users` (incl. `display_name`)
-- [ ] Migration: `sessions`
+- [x] Migration: `users` (incl. `display_name`)
+- [x] Migration: `sessions`
 
 **Auth endpoints**
-- [ ] argon2id hashing helper
-- [ ] `POST /auth/signup` — create user + session, set the cookie
-- [ ] `POST /auth/login` — verify hash, create session
-- [ ] `POST /auth/logout` — delete the session row, clear the cookie
-- [ ] Session-cookie plumbing — `httpOnly` / `Secure` / `SameSite=Lax`; read + attach the user per request
-- [ ] Auth guard for protected routes
+- [x] argon2id hashing helper
+- [x] `POST /auth/signup` — create user + session, set the cookie
+- [x] `POST /auth/login` — verify hash, create session
+- [x] `POST /auth/logout` — delete the session row, clear the cookie
+- [x] Session-cookie plumbing — `httpOnly` / `Secure` / `SameSite=Lax`; read + attach the user per request
+- [x] Auth guard for protected routes
 
 **Profile**
-- [ ] `GET /me` — profile + household summary (null until B7)
-- [ ] `PATCH /me` — validate and persist changed fields
+- [x] `GET /me` — profile + household summary (null until B7)
+- [x] `PATCH /me` — validate and persist changed fields
 
 **Maintenance calories**
-- [ ] Mifflin–St Jeor as a pure function in `packages/api`
-- [ ] Unit tests against the worked examples in [`05-scoring.md`](05-scoring.md)
-- [ ] Write `maintenance_kcal` on onboarding completion
-- [ ] Recompute `maintenance_kcal` on any energy-field change in `PATCH /me`
+- [x] Mifflin–St Jeor as a pure function in `packages/api`
+- [x] Unit tests against the worked examples in [`05-scoring.md`](05-scoring.md)
+- [x] Write `maintenance_kcal` on onboarding completion
+- [x] Recompute `maintenance_kcal` on any energy-field change in `PATCH /me`
 
 **Cutover**
-- [ ] Retire the MSW auth + profile handlers
+- [x] Retire the MSW auth + profile handlers
 - [ ] Run the F1 screens against the real API unchanged
 
 *Done when: the F1 flow runs against the real backend.*

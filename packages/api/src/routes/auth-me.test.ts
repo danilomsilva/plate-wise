@@ -4,6 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { buildApp } from '../app.js';
 import { db } from '../db/index.js';
 import { sessions } from '../db/schema.js';
+import { ageInYears, maintenanceKcal } from '../lib/maintenance.js';
 import { closeTestDb, resetTestDb, setupTestDb } from '../test/db.js';
 
 let app: FastifyInstance;
@@ -31,6 +32,20 @@ function sessionCookie(res: LightMyRequestResponse): string | undefined {
 
 const signup = (body: Json = creds): Promise<LightMyRequestResponse> =>
   app.inject({ method: 'POST', url: '/auth/signup', payload: body });
+
+async function signedUpCookieHeader(): Promise<string> {
+  return `pw_session=${sessionCookie(await signup())}`;
+}
+
+const onboarding = {
+  display_name: 'Sam',
+  date_of_birth: '1990-01-01',
+  sex_at_birth: 'female',
+  height_cm: 170,
+  weight_kg: 65,
+  activity_level: 'moderate',
+  timezone: 'Europe/Dublin',
+};
 
 describe('POST /auth/signup', () => {
   it('creates the account and starts a session', async () => {
@@ -105,5 +120,89 @@ describe('POST /auth/logout', () => {
     // the session row is gone
     const rows = await db.select().from(sessions).where(eq(sessions.id, sid!));
     expect(rows).toHaveLength(0);
+  });
+});
+
+describe('GET /me', () => {
+  it('401s without a session', async () => {
+    const res = await app.inject({ method: 'GET', url: '/me' });
+    expect(res.statusCode).toBe(401);
+    expect(res.json().error.code).toBe('unauthenticated');
+  });
+
+  it('returns a zeroed, not-onboarded profile for a fresh account', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: '/me',
+      headers: { cookie: await signedUpCookieHeader() },
+    });
+    expect(res.statusCode).toBe(200);
+    const { profile, household } = res.json();
+    expect(household).toBeNull();
+    expect(profile.email).toBe('sam@example.com'); // stored lowercased
+    expect(profile.display_name).toBe('');
+    expect(profile.maintenance_kcal).toBe(0);
+    expect(profile.onboarding_complete).toBe(false);
+  });
+});
+
+describe('PATCH /me', () => {
+  it('401s without a session', async () => {
+    const res = await app.inject({ method: 'PATCH', url: '/me', payload: { display_name: 'X' } });
+    expect(res.statusCode).toBe(401);
+  });
+
+  it('rejects an out-of-range value with 400', async () => {
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/me',
+      headers: { cookie: await signedUpCookieHeader() },
+      payload: { height_cm: 40 },
+    });
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('completes onboarding and computes maintenance_kcal', async () => {
+    const cookie = await signedUpCookieHeader();
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/me',
+      headers: { cookie },
+      payload: onboarding,
+    });
+    expect(res.statusCode).toBe(200);
+    const { profile } = res.json();
+    expect(profile.onboarding_complete).toBe(true);
+
+    const expected = maintenanceKcal({
+      sexAtBirth: 'female',
+      heightCm: 170,
+      weightKg: 65,
+      ageYears: ageInYears('1990-01-01', new Date()),
+      activityLevel: 'moderate',
+    });
+    expect(profile.maintenance_kcal).toBe(expected);
+  });
+
+  it('leaves maintenance_kcal untouched when only a non-energy field changes', async () => {
+    const cookie = await signedUpCookieHeader();
+    await app.inject({ method: 'PATCH', url: '/me', headers: { cookie }, payload: onboarding });
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/me',
+      headers: { cookie },
+      payload: { display_name: 'Samuel' },
+    });
+    const { profile } = res.json();
+    expect(profile.display_name).toBe('Samuel');
+    expect(profile.maintenance_kcal).toBe(
+      maintenanceKcal({
+        sexAtBirth: 'female',
+        heightCm: 170,
+        weightKg: 65,
+        ageYears: ageInYears('1990-01-01', new Date()),
+        activityLevel: 'moderate',
+      }),
+    );
   });
 });

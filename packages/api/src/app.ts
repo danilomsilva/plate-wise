@@ -4,6 +4,7 @@ import { requestLog } from './plugins/request-log.js';
 import { sessionPlugin } from './plugins/session.js';
 import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
+import { meRoutes } from './routes/me.js';
 
 /**
  * Builds a configured Fastify instance without starting it — `server.ts` calls
@@ -22,6 +23,7 @@ export function buildApp(): FastifyInstance {
   app.register(sessionPlugin);
   app.register(healthRoutes);
   app.register(authRoutes);
+  app.register(meRoutes);
 
   return app;
 }
