@@ -28,3 +28,16 @@ export function buildExtractionPrompt(text: string, slot: Slot): string {
     `Meal description: ${text}`,
   ].join('\n');
 }
+
+/**
+ * Macro-estimate prompt — the last rung of nutrition resolution, used only when
+ * no food database has the item. Per-100g values for a typical preparation.
+ */
+export function buildMacroPrompt(name: string): string {
+  return [
+    'Estimate typical nutrition for the food below, per 100 grams as normally eaten.',
+    'Return ONLY JSON: {"kcalPer100g","proteinPer100g","carbsPer100g","fatPer100g"} — all non-negative numbers.',
+    'No prose, no markdown.',
+    `Food: ${name}`,
+  ].join('\n');
+}

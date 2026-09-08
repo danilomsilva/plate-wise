@@ -68,6 +68,8 @@ in [scoring.md](05-scoring.md) reference these names.
 |---|---|---|
 | `RESOLUTION_MATCH` | `normalised-exact` | Strategy for matching an extracted name to a `foods` row. |
 | `USDA_RATE_LIMIT_PER_HOUR` | `1000` | Requests per hour per IP allowed by the USDA key; the client stays under this. |
+| `SOURCE_TIMEOUT_MS` | `4000` | Per-request timeout for an external nutrition source before falling through. |
+| `HOUSEHOLD_UNITS` | `tsp 5 ml, tbsp 15 ml, cup 240 ml, slice 30 g, piece 50 g, handful 30 g` | Household measure → canonical amount, applied before macros are scaled. |
 
 ## LLM
 

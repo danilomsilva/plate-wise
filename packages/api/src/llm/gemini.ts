@@ -1,8 +1,13 @@
 import type { Slot } from '@platewise/shared';
 import { config } from '../config/index.js';
-import { buildExtractionPrompt } from './prompt.js';
-import { extractionJsonSchema, validateExtraction } from './schema.js';
-import { ExtractionError, type ExtractedItem, type LlmProvider } from './types.js';
+import { buildExtractionPrompt, buildMacroPrompt } from './prompt.js';
+import { extractionJsonSchema, validateExtraction, validateMacroEstimate } from './schema.js';
+import {
+  ExtractionError,
+  type ExtractedItem,
+  type LlmProvider,
+  type MacroEstimate,
+} from './types.js';
 
 /** The one network seam — takes a prompt, returns the model's raw text. */
 export type GenerateText = (prompt: string) => Promise<string>;
@@ -27,10 +32,28 @@ function geminiGenerate(model: string): GenerateText {
   };
 }
 
+/** Run `parse(generate(prompt))`, retrying `LLM_MAX_RETRIES` times on failure. */
+async function withRetry<T>(
+  generate: GenerateText,
+  prompt: string,
+  parse: (raw: string) => T,
+): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= config.llm.LLM_MAX_RETRIES; attempt += 1) {
+    try {
+      return parse(await generate(prompt));
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(String(lastError));
+}
+
 /**
- * Gemini extraction provider. `generate` is injectable so the retry/validation
- * path is testable without touching the API. Retries `LLM_MAX_RETRIES` times on
- * invalid output, then raises `ExtractionError` with the user's text preserved.
+ * Gemini provider. `generate` is injectable so the retry/validation paths are
+ * testable without touching the API. `extract` raises `ExtractionError` (with
+ * the user's text) once the retry budget is spent; `estimateMacros` lets the
+ * error propagate so nutrition resolution can fall through to zeros.
  */
 export function createGeminiProvider(
   opts: { generate?: GenerateText; model?: string } = {},
@@ -40,16 +63,15 @@ export function createGeminiProvider(
 
   return {
     async extract(text: string, slot: Slot): Promise<ExtractedItem[]> {
-      const prompt = buildExtractionPrompt(text, slot);
-      let lastError: unknown;
-      for (let attempt = 0; attempt <= config.llm.LLM_MAX_RETRIES; attempt += 1) {
-        try {
-          return validateExtraction(await generate(prompt));
-        } catch (err) {
-          lastError = err;
-        }
+      try {
+        return await withRetry(generate, buildExtractionPrompt(text, slot), validateExtraction);
+      } catch (err) {
+        throw new ExtractionError(text, { cause: err });
       }
-      throw new ExtractionError(text, { cause: lastError });
+    },
+
+    estimateMacros(name: string): Promise<MacroEstimate> {
+      return withRetry(generate, buildMacroPrompt(name), validateMacroEstimate);
     },
   };
 }

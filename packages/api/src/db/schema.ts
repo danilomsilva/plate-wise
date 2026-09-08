@@ -1,4 +1,13 @@
-import { date, numeric, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import {
+  date,
+  integer,
+  numeric,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 /**
  * Bootstrap metadata table. Its only job is to give startup a migrated table to
@@ -36,6 +45,30 @@ export const users = pgTable(
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex('users_email_key').on(t.email)],
+);
+
+/**
+ * The shared nutrition cache (docs/04-data-model.md). Checked before any
+ * external call; every external hit (OFF / USDA / LLM) is written back here so
+ * the next occurrence resolves locally. Not owned by any user.
+ */
+export const foods = pgTable(
+  'foods',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    name: text().notNull(),
+    normalisedName: text().notNull(),
+    source: text().notNull(), // 'off' | 'usda' | 'llm'
+    externalId: text(), // OFF barcode / USDA fdcId; null for llm
+    kcalPer100g: numeric('kcal_per_100g', { mode: 'number' }).notNull(),
+    proteinPer100g: numeric('protein_per_100g', { mode: 'number' }).notNull(),
+    carbsPer100g: numeric('carbs_per_100g', { mode: 'number' }).notNull(),
+    fatPer100g: numeric('fat_per_100g', { mode: 'number' }).notNull(),
+    novaGroup: integer(), // 1–4; null when the source has no value
+    foodGroup: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('foods_normalised_name_key').on(t.normalisedName)],
 );
 
 /**

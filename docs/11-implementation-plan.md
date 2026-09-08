@@ -499,32 +499,32 @@ the matching MSW handlers. The Phase 1 screens should not change.
 *Goal: a real meal comes back with numbers, and re-parsing resolves from cache.*
 
 **Foods cache**
-- [ ] Migration: `foods` (incl. `normalised_name`, `food_group`)
-- [ ] Name-normalisation function — lowercase, trim, strip punctuation, collapse whitespace
-- [ ] Cache lookup by `normalised_name`
+- [x] Migration: `foods` (incl. `normalised_name`, `food_group`)
+- [x] Name-normalisation function — lowercase, trim, strip punctuation, collapse whitespace
+- [x] Cache lookup by `normalised_name`
 
 **External sources (one at a time)**
-- [ ] Open Food Facts client + mapping to the `foods` shape
-- [ ] USDA FoodData Central client + mapping
-- [ ] USDA rate-limit guard (`USDA_RATE_LIMIT_PER_HOUR`)
-- [ ] LLM macro-fallback path via the provider adapter — flags `estimated`, `nova_source = llm`
+- [x] Open Food Facts client + mapping to the `foods` shape
+- [x] USDA FoodData Central client + mapping
+- [x] USDA rate-limit guard (`USDA_RATE_LIMIT_PER_HOUR`)
+- [x] LLM macro-fallback path via the provider adapter — flags `estimated`, `nova_source = llm`
 
 **Pipeline**
-- [ ] Compose the ladder — cache → OFF → USDA → LLM, stopping at the first hit
-- [ ] Write-through — persist every external hit to `foods`
-- [ ] Fall-through on any source error / timeout / limit
-- [ ] Household-unit → `g` / `ml` conversion before applying macros
-- [ ] Scale per-100g values to the resolved quantity
+- [x] Compose the ladder — cache → OFF → USDA → LLM, stopping at the first hit
+- [x] Write-through — persist every external hit to `foods`
+- [x] Fall-through on any source error / timeout / limit
+- [x] Household-unit → `g` / `ml` conversion before applying macros
+- [x] Scale per-100g values to the resolved quantity
 
 **Wire-up**
-- [ ] `POST /entries/parse` now returns fully resolved items
-- [ ] Retire the MSW parse handler
+- [x] `POST /entries/parse` now returns fully resolved items
+- [x] Retire the MSW parse handler
 
 **Tests**
-- [ ] Integration test — cache hit
-- [ ] Integration test — OFF hit with write-through
-- [ ] Integration test — OFF down → USDA
-- [ ] Integration test — all sources fail → LLM fallback flagged
+- [x] Integration test — cache hit
+- [x] Integration test — OFF hit with write-through
+- [x] Integration test — OFF down → USDA
+- [x] Integration test — all sources fail → LLM fallback flagged
 
 *Done when: the same meal returns real numbers, and the second parse resolves locally.*
 
