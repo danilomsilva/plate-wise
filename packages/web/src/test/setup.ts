@@ -5,6 +5,7 @@ import { setupServer } from 'msw/node';
 import { handlers } from '../mocks/handlers';
 import { backendStubHandlers } from '../mocks/handlers/backend-stubs';
 import { entriesHandlers } from '../mocks/handlers/entries';
+import { scoresHandlers } from '../mocks/handlers/scores';
 
 // The app calls fetch('/api/...') with a root-relative URL. Node's fetch needs
 // an absolute URL, so resolve relative paths against a fixed origin before they
@@ -19,7 +20,12 @@ globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
 
 // backend-stub + entries handlers cover the endpoints Phase 2 has moved to the
 // real API, so the Phase 1 frontend tests still have a fake backend.
-export const server = setupServer(...handlers, ...backendStubHandlers, ...entriesHandlers);
+export const server = setupServer(
+  ...handlers,
+  ...backendStubHandlers,
+  ...entriesHandlers,
+  ...scoresHandlers,
+);
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {

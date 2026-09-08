@@ -117,18 +117,20 @@ export const meRoutes = fp(
             activityLevel: merged.activityLevel as ActivityLevel,
           });
         }
-        // TODO(B6): re-score the affected days once the recompute cascade exists.
-
         const [updated] = await db
           .update(users)
           .set(patch)
           .where(eq(users.id, current.id))
           .returning();
+
+        if (patch.maintenanceKcal !== undefined) {
+          await app.recomputer.recomputeAll(current.id);
+        }
         return { profile: toProfile(updated!), household: null };
       },
     );
 
     done();
   },
-  { name: 'me-routes' },
+  { name: 'me-routes', dependencies: ['scoring'] },
 );

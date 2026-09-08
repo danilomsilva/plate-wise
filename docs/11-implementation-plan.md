@@ -581,33 +581,33 @@ the matching MSW handlers. The Phase 1 screens should not change.
 *Goal: editing a 3-day-old entry correctly rewrites that day and the next 13.*
 
 **Storage**
-- [ ] Migration: `daily_scores` (components + raw inputs + `maintenance_kcal_at_time`), unique on `(user_id, date)`
-- [ ] "Compute one day" function — gather inputs, run the engine, upsert the row
+- [x] Migration: `daily_scores` (components + raw inputs + `maintenance_kcal_at_time`), unique on `(user_id, date)`
+- [x] "Compute one day" function — gather inputs, run the engine, upsert the row
 
 **Recompute**
-- [ ] Define the `ScoreRecomputer` interface
-- [ ] Synchronous implementation — recompute `date` … `date + 13`
-- [ ] Efficient 14-day entry-window query for the variety input
-- [ ] Wire recompute into `POST /entries`
-- [ ] Wire recompute into `PATCH /entries/:id` — old date and new date, each + 13
-- [ ] Wire recompute into `DELETE /entries/:id`
-- [ ] Wire recompute into `PATCH /me` on an energy-field change
+- [x] Define the `ScoreRecomputer` interface
+- [x] Synchronous implementation — recompute `date` … `date + 13`
+- [x] Efficient 14-day entry-window query for the variety input
+- [x] Wire recompute into `POST /entries`
+- [x] Wire recompute into `PATCH /entries/:id` — old date and new date, each + 13
+- [x] Wire recompute into `DELETE /entries/:id`
+- [x] Wire recompute into `PATCH /me` on an energy-field change
 
 **Score endpoints**
-- [ ] `GET /scores/day?date=` — the row + per-item breakdown
-- [ ] `GET /scores/week?start=` — 7 days, average over complete days, best / worst
-- [ ] `GET /scores/month?month=` — per-day indexes, component averages, ultra-processed share
-- [ ] Comparison fields only when two full comparable periods with enough complete days exist
+- [x] `GET /scores/day?date=` — the row + per-item breakdown
+- [x] `GET /scores/week?start=` — 7 days, average over complete days, best / worst
+- [x] `GET /scores/month?month=` — per-day indexes, component averages, ultra-processed share
+- [x] Comparison fields only when two full comparable periods with enough complete days exist
 
 **Backfill & cutover**
-- [ ] One-off backfill of `daily_scores` for the dogfood entries
-- [ ] Retire the MSW score handlers
+- [x] One-off backfill of `daily_scores` for the dogfood entries
+- [x] Retire the MSW score handlers
 
 **Tests**
-- [ ] Integration test — create an entry → the day + next 13 recompute
-- [ ] Integration test — edit a 3-day-old entry → correct cascade
-- [ ] Integration test — delete → cascade
-- [ ] Integration test — `PATCH /me` weight change → affected days re-scored
+- [x] Integration test — create an entry → the day + next 13 recompute
+- [x] Integration test — edit a 3-day-old entry → correct cascade
+- [x] Integration test — delete → cascade
+- [x] Integration test — `PATCH /me` weight change → affected days re-scored
 
 *Done when: the cascade holds and the history screens run against the real API.*
 

@@ -40,6 +40,9 @@ in [scoring.md](05-scoring.md) reference these names.
 | `INDEX_QUALITY_WEIGHT` | `0.5` | Weight of the quality component in the index. |
 | `COMPLETE_MIN_SLOTS` | `2` | Distinct slots that must have entries for a day to count as complete. |
 | `COMPLETE_MIN_KCAL_RATIO` | `0.5` | Fraction of maintenance the day's total must reach to count as complete. |
+| `RECOMPUTE_FORWARD_DAYS` | `14` | Days a change cascades forward (the scored day plus 13), because variety reads a trailing window. |
+| `COMPARISON_MIN_COMPLETE_WEEK` | `5` | Complete days each 7-day period needs before a week-over-week comparison is shown. |
+| `COMPARISON_MIN_COMPLETE_MONTH` | `18` | Complete days each month needs before a month-over-month comparison is shown. |
 
 ## Energy equation
 

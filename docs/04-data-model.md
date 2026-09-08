@@ -98,10 +98,13 @@ erDiagram
     numeric quality_component
     numeric nova_subscore
     numeric variety_subscore
+    int variety_distinct_foods
+    int variety_distinct_groups
     numeric total_kcal
     numeric maintenance_kcal_at_time
     bool complete
     numeric nova_confidence
+    numeric upf_share
   }
 ```
 
@@ -261,10 +264,13 @@ date changes, cascaded 13 days forward ([architecture.md](03-architecture.md)).
 | `quality_component` | numeric | 0–100 |
 | `nova_subscore` | numeric | 0–100 |
 | `variety_subscore` | numeric | 0–100; null while under 14 days of history |
+| `variety_distinct_foods` | int | distinct foods in the 14-day window; null with `variety_subscore` |
+| `variety_distinct_groups` | int | distinct food groups in the window; null with `variety_subscore` |
 | `total_kcal` | numeric | the day's summed intake, unrounded |
 | `maintenance_kcal_at_time` | numeric | snapshot of the reference at compute time |
 | `complete` | bool | see the complete-day rule in [scoring.md](05-scoring.md) |
 | `nova_confidence` | numeric | 0–1 |
+| `upf_share` | numeric | 0–1; calorie share from NOVA group 4, for the month view |
 | `computed_at` | timestamptz | |
 
 Components and raw inputs are stored — not just `index` — so any past score can be

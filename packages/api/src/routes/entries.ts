@@ -184,7 +184,7 @@ export const entriesRoutes = fp(
           promptVersion: body.raw_text ? PROMPT_VERSION : undefined,
           items: body.items,
         });
-        // TODO(B6): recompute the affected day + 13 forward.
+        await app.recomputer.recomputeFrom(userId, entry.date);
         return reply.code(201).send(entry);
       },
     );
@@ -294,7 +294,10 @@ export const entriesRoutes = fp(
           loggedAt: body.logged_at ? new Date(body.logged_at) : undefined,
           items: body.items,
         });
-        // TODO(B6): recompute the old and new day + 13 forward of each.
+        await app.recomputer.recomputeFrom(request.user!.id, owned.date);
+        if (updated.date !== owned.date) {
+          await app.recomputer.recomputeFrom(request.user!.id, updated.date);
+        }
         return updated;
       },
     );
@@ -304,11 +307,11 @@ export const entriesRoutes = fp(
       const owned = await findOwned(request.user!.id, id);
       if (!owned) throw notFound();
       await deleteEntry(id);
-      // TODO(B6): recompute the affected day + 13 forward.
+      await app.recomputer.recomputeFrom(request.user!.id, owned.date);
       return reply.code(204).send();
     });
 
     done();
   },
-  { name: 'entries-routes', dependencies: ['llm', 'nutrition'] },
+  { name: 'entries-routes', dependencies: ['llm', 'nutrition', 'scoring'] },
 );

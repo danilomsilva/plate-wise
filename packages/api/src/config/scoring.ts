@@ -41,4 +41,12 @@ export const scoring = {
   COMPLETE_MIN_SLOTS: 2,
   /** Fraction of maintenance the day's total must reach to count as complete. */
   COMPLETE_MIN_KCAL_RATIO: 0.5,
+
+  // Recompute and comparisons
+  /** Days a change cascades forward, because variety reads a trailing window. */
+  RECOMPUTE_FORWARD_DAYS: 14,
+  /** Complete days each 7-day period needs before a week-over-week comparison is shown. */
+  COMPARISON_MIN_COMPLETE_WEEK: 5,
+  /** Complete days each month needs before a month-over-month comparison is shown. */
+  COMPARISON_MIN_COMPLETE_MONTH: 18,
 } as const;

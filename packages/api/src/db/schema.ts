@@ -143,3 +143,34 @@ export const entryItems = pgTable(
     index('entry_items_food_id_idx').on(t.foodId),
   ],
 );
+
+/**
+ * Materialised score, one row per user per scored day. Keeps the components and
+ * raw inputs — not just `index` — so any past score can be re-explained and
+ * recomputed after weights are retuned (docs/05-scoring.md §6). Recompute
+ * deletes the row for a day that ends up with no entries.
+ */
+export const dailyScores = pgTable(
+  'daily_scores',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    date: date().notNull(),
+    index: integer().notNull(),
+    calorieComponent: numeric({ mode: 'number' }).notNull(),
+    qualityComponent: numeric({ mode: 'number' }).notNull(),
+    novaSubscore: numeric({ mode: 'number' }).notNull(),
+    varietySubscore: numeric({ mode: 'number' }), // null before the 14-day window
+    varietyDistinctFoods: integer(),
+    varietyDistinctGroups: integer(),
+    totalKcal: numeric({ mode: 'number' }).notNull(),
+    maintenanceKcalAtTime: numeric({ mode: 'number' }).notNull(),
+    novaConfidence: numeric({ mode: 'number' }).notNull(),
+    upfShare: numeric({ mode: 'number' }).notNull(), // kcal share from NOVA 4
+    complete: boolean().notNull(),
+    computedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('daily_scores_user_id_date_key').on(t.userId, t.date)],
+);

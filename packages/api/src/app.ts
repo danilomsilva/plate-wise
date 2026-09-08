@@ -5,11 +5,13 @@ import { errorEnvelope } from './plugins/errors.js';
 import { llmPlugin } from './plugins/llm.js';
 import { nutritionPlugin } from './plugins/nutrition.js';
 import { requestLog } from './plugins/request-log.js';
+import { scoringPlugin } from './plugins/scoring.js';
 import { sessionPlugin } from './plugins/session.js';
 import { authRoutes } from './routes/auth.js';
 import { entriesRoutes } from './routes/entries.js';
 import { healthRoutes } from './routes/health.js';
 import { meRoutes } from './routes/me.js';
+import { scoresRoutes } from './routes/scores.js';
 
 export interface BuildAppOptions {
   /** Inject a stub LLM provider in tests; defaults to the one from config. */
@@ -36,10 +38,12 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   app.register(sessionPlugin);
   app.register(llmPlugin, { provider: options.llm });
   app.register(nutritionPlugin, { off: options.off, usda: options.usda });
+  app.register(scoringPlugin);
   app.register(healthRoutes);
   app.register(authRoutes);
   app.register(meRoutes);
   app.register(entriesRoutes);
+  app.register(scoresRoutes);
 
   return app;
 }

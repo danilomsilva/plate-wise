@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "db:backfill-scores": "tsx --env-file-if-exists=../../.env src/scripts/backfill-scores.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11",
