@@ -1,47 +1,13 @@
 import { http, HttpResponse } from 'msw';
-import type {
-  ApiError,
-  LoginBody,
-  ResetBody,
-  ResetConfirmBody,
-  SignupBody,
-} from '@platewise/shared';
-import { db } from '../db';
-import { clearSessionCookie, readSessionCookie, setSessionCookie } from '../session';
+import type { ApiError, ResetBody, ResetConfirmBody } from '@platewise/shared';
 
 const noContent = () => new HttpResponse(null, { status: 204 });
 
 const error = (status: number, code: string, message: string) =>
   HttpResponse.json<ApiError>({ error: { code, message } }, { status });
 
+// signup / login / logout are served by the real API (B1). Password reset lands in B8.
 export const authHandlers = [
-  http.post('/api/auth/signup', async ({ request }) => {
-    const { email, password } = (await request.json()) as SignupBody;
-    if (db.findUser(email)) {
-      return error(409, 'email_taken', 'An account with that email already exists.');
-    }
-    const user = db.createUser(email, password);
-    setSessionCookie(db.createSession(user.profile.id));
-    return new HttpResponse(null, { status: 201 });
-  }),
-
-  http.post('/api/auth/login', async ({ request }) => {
-    const { email, password } = (await request.json()) as LoginBody;
-    const user = db.findUser(email);
-    if (!user || user.password !== password) {
-      return error(401, 'invalid_credentials', 'Email or password is incorrect.');
-    }
-    setSessionCookie(db.createSession(user.profile.id));
-    return noContent();
-  }),
-
-  http.post('/api/auth/logout', () => {
-    const sid = readSessionCookie();
-    if (sid) db.deleteSession(sid);
-    clearSessionCookie();
-    return noContent();
-  }),
-
   http.post('/api/auth/reset', async ({ request }) => {
     (await request.json()) as ResetBody;
     return noContent();

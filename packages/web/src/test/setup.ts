@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import { setupServer } from 'msw/node';
 import { handlers } from '../mocks/handlers';
+import { backendStubHandlers } from '../mocks/handlers/backend-stubs';
 
 // The app calls fetch('/api/...') with a root-relative URL. Node's fetch needs
 // an absolute URL, so resolve relative paths against a fixed origin before they
@@ -15,7 +16,9 @@ globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
   return realFetch(input, init);
 }) as typeof fetch;
 
-export const server = setupServer(...handlers);
+// backend-stub handlers cover the endpoints Phase 2 has moved to the real API,
+// so the Phase 1 frontend tests still have something to sign into.
+export const server = setupServer(...handlers, ...backendStubHandlers);
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
