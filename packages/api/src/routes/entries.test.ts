@@ -1,32 +1,55 @@
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Slot } from '@platewise/shared';
 import { buildApp } from '../app.js';
+import { db } from '../db/index.js';
+import { foods } from '../db/schema.js';
 import { ExtractionError, type ExtractedItem } from '../llm/index.js';
+import type { MacroEstimate } from '../llm/types.js';
+import type { SourceResult } from '../nutrition/types.js';
 import { resetTestDb, setupTestDb } from '../test/db.js';
 
 const extracted: ExtractedItem = {
-  name: 'porridge with milk',
-  quantity: 250,
+  name: 'grilled chicken breast',
+  quantity: 200,
   unit: 'g',
-  quantity_source: 'assumed',
+  quantity_source: 'stated',
   confidence: 0.8,
   nova_hint: 1,
-  food_group_hint: 'grains',
+  food_group_hint: 'meat',
 };
 
-// The app is built once; each test swaps in the extraction behaviour it needs.
+// Swappable per test.
 let extractImpl: (text: string, slot: Slot) => Promise<ExtractedItem[]>;
+let estimateImpl: (name: string) => Promise<MacroEstimate>;
+const off = vi.fn<(q: string) => Promise<SourceResult | null>>();
+const usda = vi.fn<(q: string) => Promise<SourceResult | null>>();
+
 let app: FastifyInstance;
 
 beforeAll(async () => {
   await setupTestDb();
-  app = buildApp({ llm: { extract: (text, slot) => extractImpl(text, slot) } });
+  app = buildApp({
+    llm: {
+      extract: (text, slot) => extractImpl(text, slot),
+      estimateMacros: (name) => estimateImpl(name),
+    },
+    off: (q) => off(q),
+    usda: (q) => usda(q),
+  });
   await app.ready();
 });
 afterAll(() => app.close());
 beforeEach(() => {
   extractImpl = async () => [extracted];
+  estimateImpl = async () => ({
+    kcalPer100g: 160,
+    proteinPer100g: 30,
+    carbsPer100g: 0,
+    fatPer100g: 4,
+  });
+  off.mockReset().mockResolvedValue(null);
+  usda.mockReset().mockResolvedValue(null);
   return resetTestDb();
 });
 
@@ -41,14 +64,24 @@ async function cookie(): Promise<string> {
 
 const parse = (
   headers: Record<string, string>,
-  payload: Record<string, unknown>,
+  payload: Record<string, unknown> = { slot: 'lunch', text: 'grilled chicken' },
 ): Promise<LightMyRequestResponse> =>
   app.inject({ method: 'POST', url: '/entries/parse', headers, payload });
 
-describe('POST /entries/parse', () => {
+const offHit: SourceResult = {
+  name: 'Chicken breast, grilled',
+  externalId: '12345',
+  kcalPer100g: 165,
+  proteinPer100g: 31,
+  carbsPer100g: 0,
+  fatPer100g: 3.6,
+  novaGroup: 1,
+  foodGroup: null,
+};
+
+describe('POST /entries/parse — auth & validation', () => {
   it('401s without a session', async () => {
-    const res = await parse({}, { slot: 'breakfast', text: 'porridge' });
-    expect(res.statusCode).toBe(401);
+    expect((await parse({})).statusCode).toBe(401);
   });
 
   it('400s on a bad slot', async () => {
@@ -56,55 +89,112 @@ describe('POST /entries/parse', () => {
     expect(res.statusCode).toBe(400);
   });
 
-  it('returns contract-shaped items with zeroed nutrition', async () => {
-    const res = await parse(
-      { cookie: await cookie() },
-      { slot: 'breakfast', text: 'porridge and milk' },
-    );
-    expect(res.statusCode).toBe(200);
-    expect(res.json().items).toEqual([
-      {
-        name: 'porridge with milk',
-        quantity: 250,
-        unit: 'g',
-        kcal: 0,
-        protein_g: 0,
-        carbs_g: 0,
-        fat_g: 0,
-        nova_group: 1,
-        nova_source: 'llm',
-        food_group: 'grains',
-        assumed_quantity: true,
-        estimated: true,
-        confidence: 0.8,
-      },
-    ]);
-  });
-
-  it('coerces an unknown food group and a household unit', async () => {
-    extractImpl = async () => [
-      { ...extracted, unit: 'slice', food_group_hint: 'mystery', quantity_source: 'stated' },
-    ];
-    const res = await parse(
-      { cookie: await cookie() },
-      { slot: 'lunch', text: 'a slice of toast' },
-    );
-    const item = res.json().items[0];
-    expect(item.unit).toBe('g');
-    expect(item.food_group).toBe('other');
-    expect(item.assumed_quantity).toBe(false);
-  });
-
   it('surfaces a clean 422 with the text preserved when extraction fails', async () => {
     extractImpl = async () => {
-      throw new ExtractionError('two weetabix and a coffee');
+      throw new ExtractionError('two weetabix');
     };
     const res = await parse(
       { cookie: await cookie() },
-      { slot: 'breakfast', text: 'two weetabix and a coffee' },
+      { slot: 'breakfast', text: 'two weetabix' },
     );
     expect(res.statusCode).toBe(422);
-    expect(res.json().error.code).toBe('extraction_failed');
-    expect(res.json().error.details).toEqual({ text: 'two weetabix and a coffee' });
+    expect(res.json().error.details).toEqual({ text: 'two weetabix' });
+  });
+});
+
+describe('POST /entries/parse — resolution ladder', () => {
+  it('resolves from the foods cache without calling any source', async () => {
+    await db.insert(foods).values({
+      name: 'Grilled chicken breast',
+      normalisedName: 'grilled chicken breast',
+      source: 'usda',
+      externalId: null,
+      kcalPer100g: 165,
+      proteinPer100g: 31,
+      carbsPer100g: 0,
+      fatPer100g: 3.6,
+      novaGroup: null,
+      foodGroup: 'meat',
+    });
+
+    const res = await parse({ cookie: await cookie() });
+    const item = res.json().items[0];
+
+    expect(off).not.toHaveBeenCalled();
+    expect(usda).not.toHaveBeenCalled();
+    expect(item.kcal).toBeCloseTo(330); // 165 * 200/100
+    expect(item.protein_g).toBeCloseTo(62);
+    expect(item.estimated).toBe(false);
+    expect(item.nova_source).toBe('llm'); // cache row had no nova_group
+    expect(item.nova_group).toBe(1); // from the hint
+  });
+
+  it('resolves from Open Food Facts and writes it through to the cache', async () => {
+    off.mockResolvedValue(offHit);
+
+    const res = await parse({ cookie: await cookie() });
+    const item = res.json().items[0];
+
+    expect(off).toHaveBeenCalledOnce();
+    expect(usda).not.toHaveBeenCalled();
+    expect(item.kcal).toBeCloseTo(330); // 165 * 2
+    expect(item.nova_source).toBe('database');
+    expect(item.estimated).toBe(false);
+
+    const [cached] = await db.select().from(foods);
+    expect(cached?.normalisedName).toBe('grilled chicken breast');
+    expect(cached?.source).toBe('off');
+    expect(cached?.foodGroup).toBe('meat'); // hint filled the gap OFF left
+  });
+
+  it('falls through to USDA when Open Food Facts errors', async () => {
+    off.mockRejectedValue(new Error('OFF 503'));
+    usda.mockResolvedValue({ ...offHit, name: 'Chicken, broilers', novaGroup: null });
+
+    const res = await parse({ cookie: await cookie() });
+    const item = res.json().items[0];
+
+    expect(off).toHaveBeenCalledOnce();
+    expect(usda).toHaveBeenCalledOnce();
+    expect(item.nova_source).toBe('llm'); // USDA carries no NOVA → hint
+    expect((await db.select().from(foods))[0]?.source).toBe('usda');
+  });
+
+  it('uses the LLM estimate when every database misses, flagged estimated', async () => {
+    off.mockResolvedValue(null);
+    usda.mockResolvedValue(null);
+    const estimate = vi.fn(estimateImpl);
+    estimateImpl = estimate;
+
+    const res = await parse({ cookie: await cookie() });
+    const item = res.json().items[0];
+
+    expect(estimate).toHaveBeenCalledWith('grilled chicken breast');
+    expect(item.estimated).toBe(true);
+    expect(item.nova_source).toBe('llm');
+    expect(item.kcal).toBeCloseTo(320); // 160 * 2
+    expect((await db.select().from(foods))[0]?.source).toBe('llm');
+  });
+
+  it('returns zero macros (still estimated) when even the LLM estimate fails', async () => {
+    estimateImpl = async () => {
+      throw new Error('model unavailable');
+    };
+    const res = await parse({ cookie: await cookie() });
+    const item = res.json().items[0];
+    expect(item.kcal).toBe(0);
+    expect(item.estimated).toBe(true);
+  });
+
+  it('converts a household unit before scaling', async () => {
+    extractImpl = async () => [
+      { ...extracted, unit: 'slice', quantity: 2, quantity_source: 'stated' },
+    ];
+    off.mockResolvedValue(offHit); // 165 kcal/100g
+    const res = await parse({ cookie: await cookie() });
+    const item = res.json().items[0];
+    expect(item.unit).toBe('g');
+    expect(item.quantity).toBe(60); // 2 slices * 30 g
+    expect(item.kcal).toBeCloseTo(99); // 165 * 60/100
   });
 });

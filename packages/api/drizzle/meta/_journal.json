@@ -15,6 +15,13 @@
       "when": 1788894069289,
       "tag": "0001_shocking_hiroim",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1788896957924,
+      "tag": "0002_thankful_captain_marvel",
+      "breakpoints": true
     }
   ]
 }

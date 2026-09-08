@@ -51,3 +51,30 @@ describe('createGeminiProvider.extract', () => {
     await expect(provider.extract('x', 'lunch')).rejects.toBeInstanceOf(ExtractionError);
   });
 });
+
+describe('createGeminiProvider.estimateMacros', () => {
+  const macros = JSON.stringify({
+    kcalPer100g: 165,
+    proteinPer100g: 31,
+    carbsPer100g: 0,
+    fatPer100g: 3.6,
+  });
+
+  it('returns the validated per-100g estimate', async () => {
+    const generate = vi.fn().mockResolvedValue(macros);
+    const provider = createGeminiProvider({ generate });
+    await expect(provider.estimateMacros('grilled chicken breast')).resolves.toEqual({
+      kcalPer100g: 165,
+      proteinPer100g: 31,
+      carbsPer100g: 0,
+      fatPer100g: 3.6,
+    });
+  });
+
+  it('retries then throws when the estimate never validates', async () => {
+    const generate = vi.fn().mockResolvedValue('{"kcalPer100g":"lots"}');
+    const provider = createGeminiProvider({ generate });
+    await expect(provider.estimateMacros('mystery stew')).rejects.toThrow();
+    expect(generate).toHaveBeenCalledTimes(config.llm.LLM_MAX_RETRIES + 1);
+  });
+});

@@ -15,13 +15,23 @@ export interface ExtractedItem {
   food_group_hint: string;
 }
 
+/** Per-100g macros the LLM estimates when no nutrition database has the food. */
+export interface MacroEstimate {
+  kcalPer100g: number;
+  proteinPer100g: number;
+  carbsPer100g: number;
+  fatPer100g: number;
+}
+
 /**
- * A provider turns meal text + slot into validated `ExtractedItem`s. Swapping
- * provider is a new implementation behind this interface; the HTTP contract
- * does not change. Validation and retry live inside `extract`.
+ * A provider turns meal text + slot into validated `ExtractedItem`s, and (as the
+ * last rung of nutrition resolution) estimates per-100g macros for one food.
+ * Swapping provider is a new implementation behind this interface; the HTTP
+ * contract does not change. Validation and retry live inside each method.
  */
 export interface LlmProvider {
   extract(text: string, slot: Slot): Promise<ExtractedItem[]>;
+  estimateMacros(name: string): Promise<MacroEstimate>;
 }
 
 /** Raised when extraction cannot produce valid items after the retry budget. */

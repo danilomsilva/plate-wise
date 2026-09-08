@@ -1,7 +1,9 @@
 import Fastify, { LogController, type FastifyInstance } from 'fastify';
 import type { LlmProvider } from './llm/types.js';
+import type { NutritionSource } from './nutrition/types.js';
 import { errorEnvelope } from './plugins/errors.js';
 import { llmPlugin } from './plugins/llm.js';
+import { nutritionPlugin } from './plugins/nutrition.js';
 import { requestLog } from './plugins/request-log.js';
 import { sessionPlugin } from './plugins/session.js';
 import { authRoutes } from './routes/auth.js';
@@ -12,6 +14,9 @@ import { meRoutes } from './routes/me.js';
 export interface BuildAppOptions {
   /** Inject a stub LLM provider in tests; defaults to the one from config. */
   llm?: LlmProvider;
+  /** Inject stub nutrition sources in tests; default to the real HTTP clients. */
+  off?: NutritionSource;
+  usda?: NutritionSource;
 }
 
 /**
@@ -30,6 +35,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   app.register(requestLog);
   app.register(sessionPlugin);
   app.register(llmPlugin, { provider: options.llm });
+  app.register(nutritionPlugin, { off: options.off, usda: options.usda });
   app.register(healthRoutes);
   app.register(authRoutes);
   app.register(meRoutes);

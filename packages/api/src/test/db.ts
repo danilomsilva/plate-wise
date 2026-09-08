@@ -22,5 +22,5 @@ export async function setupTestDb(): Promise<void> {
 
 /** Empty every domain table. Call from `beforeEach`. `sessions` goes via cascade. */
 export async function resetTestDb(): Promise<void> {
-  await db.execute(sql`truncate table users restart identity cascade`);
+  await db.execute(sql`truncate table users, foods restart identity cascade`);
 }
