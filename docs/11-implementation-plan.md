@@ -682,8 +682,8 @@ the matching MSW handlers. The Phase 1 screens should not change.
 *Goal: the app runs on real infrastructure for a household, ready for use.*
 
 **Build**
-- [ ] Confirm no MSW handler is active in a production build
-- [ ] Keep MSW wired for dev + tests only
+- [x] Confirm no MSW handler is active in a production build
+- [x] Keep MSW wired for dev + tests only
 
 **End-to-end checks on staging (one per flow)**
 - [ ] Sign up

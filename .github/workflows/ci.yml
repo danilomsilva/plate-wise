@@ -31,3 +31,6 @@ jobs:
         env:
           APP_ENV: test
           DATABASE_URL: postgres://platewise:platewise@localhost:5432/platewise_test
+      # Production build of both packages. The web build also verifies no MSW
+      # artefact ships (scripts/verify-prod-build.mjs).
+      - run: npm run build --workspaces --if-present
