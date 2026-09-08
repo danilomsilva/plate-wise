@@ -8,6 +8,13 @@
       "when": 1788728503108,
       "tag": "0000_breezy_nekra",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1788894069289,
+      "tag": "0001_shocking_hiroim",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { auth } from './auth.js';
 import { energy } from './energy.js';
 import { households } from './households.js';
 import { llm } from './llm.js';
@@ -26,6 +27,7 @@ export const config = deepFreeze({
   households,
   resolution,
   llm,
+  auth,
 });
 
 export type Config = typeof config;
