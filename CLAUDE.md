@@ -112,7 +112,7 @@ The frontend is built and signed off **before any backend code is written**.
 | Recompute | Synchronous, inline on entry write (affected day + next 13), behind a `ScoreRecomputer` interface |
 | Hosting | Railway — `api`, Postgres, static `web` as separate services; EU (Amsterdam) |
 | Migrations | `drizzle-kit generate` → committed SQL files → `drizzle-kit migrate` on deploy. Never edit a landed migration. |
-| LLM | Google Gemini API (AI Studio), **free tier**. `gemini-2.5-flash` for extraction and macro fallback, called from `api` through a provider adapter; `LLM_PROVIDER` + `LLM_MODEL` in config. Server-side only. Free-tier request content may be used by Google to improve their products, so only the meal text and slot are ever sent — see [`docs/14-security-privacy.md`](docs/14-security-privacy.md). |
+| LLM | Google Gemini API (AI Studio), **free tier**. Cheapest capable model (`gemini-2.5-flash-lite`, `LLM_MODEL` in `docs/06-config.md`) for extraction and macro fallback — the free request/token quota is very small. Called from `api` through a provider adapter; `LLM_PROVIDER` + `LLM_MODEL` in config. Server-side only. Free-tier request content may be used by Google to improve their products, so only the meal text and slot are ever sent — see [`docs/14-security-privacy.md`](docs/14-security-privacy.md). Never spend live quota in automated tests — stub the adapter. |
 | Food matching | Normalised-exact string match against `foods`, then Open Food Facts → USDA → LLM fallback |
 | Offline | Out of scope. Graceful failure only; preserve unsent form text on a network error. |
 | Environments | `dev` (local) / `staging` / `production`, each with its own database and secrets. `main` auto-deploys to staging; a `vX.Y.Z` tag deploys to production. |

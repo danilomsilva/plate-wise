@@ -6,8 +6,9 @@ that is [nutrition resolution](08-nutrition-resolution.md).
 
 ## Model
 
-Google Gemini API (AI Studio free tier), model `LLM_MODEL` (`gemini-2.5-flash`),
-called from `api` only through a provider adapter. `GEMINI_API_KEY` never leaves
+Google Gemini API (AI Studio free tier), model `LLM_MODEL` (see
+[config.md](06-config.md)), called from `api` only through a provider adapter.
+`GEMINI_API_KEY` never leaves
 the server. Changing the model is a config change (`LLM_MODEL`); changing
 provider is a new adapter behind the same interface — the contract below does
 not change.
