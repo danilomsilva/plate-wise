@@ -126,6 +126,9 @@ export const entriesRoutes = fp(
       '/entries/parse',
       {
         preHandler: requireAuth,
+        config: {
+          rateLimit: { max: config.auth.PARSE_RATE_PER_MINUTE, timeWindow: '1 minute' },
+        },
         schema: {
           body: {
             type: 'object',

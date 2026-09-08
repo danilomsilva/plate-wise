@@ -1,8 +1,10 @@
+import { randomBytes } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import fp from 'fastify-plugin';
-import type { LoginBody, SignupBody } from '@platewise/shared';
+import type { LoginBody, ResetBody, ResetConfirmBody, SignupBody } from '@platewise/shared';
+import { config } from '../config/index.js';
 import { db } from '../db/index.js';
-import { users } from '../db/schema.js';
+import { resetTokens, sessions, users } from '../db/schema.js';
 import { hashPassword, verifyPassword } from '../lib/password.js';
 import {
   clearSessionCookie,
@@ -100,6 +102,82 @@ export const authRoutes = fp(
       clearSessionCookie(reply);
       return reply.code(204).send();
     });
+
+    app.post<{ Body: ResetBody }>(
+      '/auth/reset',
+      {
+        schema: {
+          body: {
+            type: 'object',
+            required: ['email'],
+            additionalProperties: false,
+            properties: { email: { type: 'string', maxLength: 254 } },
+          },
+        },
+      },
+      async (request, reply) => {
+        const email = request.body.email.trim().toLowerCase();
+        const [user] = await db
+          .select({ id: users.id })
+          .from(users)
+          .where(eq(users.email, email))
+          .limit(1);
+        if (user) {
+          const token = randomBytes(32).toString('hex');
+          const expiresAt = new Date(Date.now() + config.auth.RESET_TOKEN_TTL_MINUTES * 60_000);
+          await db.insert(resetTokens).values({ userId: user.id, token, expiresAt });
+          if ((process.env.APP_ENV ?? 'dev') !== 'production') {
+            request.log.info(
+              { email },
+              'password reset token issued (non-production; see reset_tokens)',
+            );
+          }
+          // production: dispatch the reset email here.
+        }
+        return reply.code(204).send(); // identical response whether or not the email exists
+      },
+    );
+
+    app.post<{ Body: ResetConfirmBody }>(
+      '/auth/reset/confirm',
+      {
+        schema: {
+          body: {
+            type: 'object',
+            required: ['token', 'password'],
+            additionalProperties: false,
+            properties: {
+              token: { type: 'string', minLength: 1, maxLength: 200 },
+              password: { type: 'string', minLength: 8, maxLength: 200 },
+            },
+          },
+        },
+      },
+      async (request, reply) => {
+        const { token, password } = request.body;
+        const [row] = await db
+          .select()
+          .from(resetTokens)
+          .where(eq(resetTokens.token, token))
+          .limit(1);
+        if (!row || row.usedAt || row.expiresAt.getTime() < Date.now()) {
+          throw Object.assign(new Error('The reset link is invalid or has expired.'), {
+            statusCode: 400,
+            code: 'invalid_token',
+          });
+        }
+        const passwordHash = await hashPassword(password);
+        await db.transaction(async (tx) => {
+          await tx.update(users).set({ passwordHash }).where(eq(users.id, row.userId));
+          await tx
+            .update(resetTokens)
+            .set({ usedAt: new Date() })
+            .where(eq(resetTokens.id, row.id));
+          await tx.delete(sessions).where(eq(sessions.userId, row.userId));
+        });
+        return reply.code(204).send();
+      },
+    );
 
     done();
   },

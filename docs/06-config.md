@@ -89,3 +89,5 @@ in [scoring.md](05-scoring.md) reference these names.
 |---|---|---|
 | `SESSION_TTL_DAYS` | `30` | Session lifetime from creation; also the session cookie's `Max-Age`. |
 | `ARGON2` | `memoryCost 19456 KiB, timeCost 2, parallelism 1` | argon2id parameters for password hashing (OWASP low-memory profile). |
+| `RESET_TOKEN_TTL_MINUTES` | `60` | Password-reset token lifetime; single-use, issued only if the email exists. |
+| `PARSE_RATE_PER_MINUTE` | `20` | `POST /entries/parse` calls allowed per session per minute. |

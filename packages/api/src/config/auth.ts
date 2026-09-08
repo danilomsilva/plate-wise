@@ -11,4 +11,10 @@ export const auth = {
     timeCost: 2,
     parallelism: 1,
   },
+
+  /** Password-reset token lifetime. Single-use; issued only if the email exists. */
+  RESET_TOKEN_TTL_MINUTES: 60,
+
+  /** `POST /entries/parse` calls allowed per session per minute. */
+  PARSE_RATE_PER_MINUTE: 20,
 } as const;

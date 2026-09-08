@@ -76,9 +76,24 @@ export const foods = pgTable(
 );
 
 /**
+ * A single-use, short-lived password-reset token. Stored raw (DB-only, high
+ * entropy, expires fast); deleting the user cascades these away.
+ */
+export const resetTokens = pgTable('reset_tokens', {
+  id: uuid().primaryKey().defaultRandom(),
+  userId: uuid()
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  token: text().notNull(),
+  expiresAt: timestamp({ withTimezone: true }).notNull(),
+  usedAt: timestamp({ withTimezone: true }),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
  * An opaque server-side session. The cookie carries only `id`; every request
- * looks the row up and checks `expiresAt`. Deleted on logout (and, later, on
- * password reset and account deletion).
+ * looks the row up and checks `expiresAt`. Deleted on logout, on password
+ * reset (all of the user's), and on account deletion.
  */
 export const sessions = pgTable('sessions', {
   id: uuid().primaryKey().defaultRandom(),

@@ -43,6 +43,13 @@
       "when": 1788899708245,
       "tag": "0005_hesitant_sunfire",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1788900264630,
+      "tag": "0006_optimal_kronos",
+      "breakpoints": true
     }
   ]
 }

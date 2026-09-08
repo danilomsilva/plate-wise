@@ -3,9 +3,9 @@ import fp from 'fastify-plugin';
 import type { ActivityLevel, MeResponse, Profile, Sex, UpdateProfileBody } from '@platewise/shared';
 import { db } from '../db/index.js';
 import { users } from '../db/schema.js';
-import { summaryFor } from '../household/repo.js';
+import { detachMember, householdIdOf, summaryFor } from '../household/repo.js';
 import { ageInYears, maintenanceKcal } from '../lib/maintenance.js';
-import { requireAuth } from '../plugins/session.js';
+import { clearSessionCookie, requireAuth } from '../plugins/session.js';
 
 type UserRow = typeof users.$inferSelect;
 
@@ -130,6 +130,20 @@ export const meRoutes = fp(
         return { profile: toProfile(updated!), household: await summaryFor(current.id) };
       },
     );
+
+    app.delete('/me', { preHandler: requireAuth }, async (request, reply) => {
+      const userId = request.user!.id;
+      // Leave the household first so the ownership-transfer rule runs; the FK
+      // cascade on `households.owner_user_id` would otherwise delete the group.
+      const householdId = await householdIdOf(userId);
+      if (householdId) await detachMember(householdId, userId);
+      // Deleting the user cascades sessions, entries + items, daily_scores,
+      // reset_tokens, and invites they sent. Copied entries carry no FK, so
+      // other members' copies are untouched.
+      await db.delete(users).where(eq(users.id, userId));
+      clearSessionCookie(reply);
+      return reply.code(204).send();
+    });
 
     done();
   },

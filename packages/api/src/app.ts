@@ -1,4 +1,5 @@
-import Fastify, { LogController, type FastifyInstance } from 'fastify';
+import rateLimit from '@fastify/rate-limit';
+import Fastify, { LogController, type FastifyInstance, type FastifyRequest } from 'fastify';
 import type { LlmProvider } from './llm/types.js';
 import type { NutritionSource } from './nutrition/types.js';
 import { errorEnvelope } from './plugins/errors.js';
@@ -37,6 +38,11 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   app.register(errorEnvelope);
   app.register(requestLog);
   app.register(sessionPlugin);
+  // Opt-in per route; keyed by session when authenticated, else by IP.
+  app.register(rateLimit, {
+    global: false,
+    keyGenerator: (req: FastifyRequest) => req.user?.id ?? req.ip,
+  });
   app.register(llmPlugin, { provider: options.llm });
   app.register(nutritionPlugin, { off: options.off, usda: options.usda });
   app.register(scoringPlugin);

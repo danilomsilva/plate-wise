@@ -654,26 +654,26 @@ the matching MSW handlers. The Phase 1 screens should not change.
 *Goal: every hard rule has a passing test; reset and deletion work end to end.*
 
 **Password reset**
-- [ ] Reset-token storage — single-use, short-lived
-- [ ] `POST /auth/reset` — always 204; issue a token only if the email exists
-- [ ] `POST /auth/reset/confirm` — set the new hash, delete all of the user's sessions
+- [x] Reset-token storage — single-use, short-lived
+- [x] `POST /auth/reset` — always 204; issue a token only if the email exists
+- [x] `POST /auth/reset/confirm` — set the new hash, delete all of the user's sessions
 
 **Account deletion**
-- [ ] Account-deletion endpoint — remove the user's rows in dependency order
-- [ ] Apply the household ownership-transfer rule on deletion
-- [ ] Leave other members' copied entries intact
+- [x] Account-deletion endpoint — remove the user's rows in dependency order
+- [x] Apply the household ownership-transfer rule on deletion
+- [x] Leave other members' copied entries intact
 
 **Hard-rules tests (one per rule in [`14-security-privacy.md`](14-security-privacy.md))**
-- [ ] Calories rounded to 50 in every response the UI renders
-- [ ] No endpoint returns another member's totals / index / trends
-- [ ] A copied entry has no live link to its source
-- [ ] `POST /entries/parse` never writes to the DB
-- [ ] `GEMINI_API_KEY` / `USDA_FDC_API_KEY` never appear in a response or the client bundle
-- [ ] The calorie component is symmetric about maintenance
-- [ ] Every `daily_scores` row is explainable from its own stored values
+- [x] Calories rounded to 50 in every response the UI renders
+- [x] No endpoint returns another member's totals / index / trends
+- [x] A copied entry has no live link to its source
+- [x] `POST /entries/parse` never writes to the DB
+- [x] `GEMINI_API_KEY` / `USDA_FDC_API_KEY` never appear in a response or the client bundle
+- [x] The calorie component is symmetric about maintenance
+- [x] Every `daily_scores` row is explainable from its own stored values
 
 **Hardening**
-- [ ] Rate-limit `POST /entries/parse`
+- [x] Rate-limit `POST /entries/parse`
 
 *Done when: the hard-rules suite is green and both flows complete.*
 

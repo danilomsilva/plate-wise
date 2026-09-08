@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@fastify/cookie": "^11",
+    "@fastify/rate-limit": "^11.2.0",
     "@google/genai": "^2.21.0",
     "@node-rs/argon2": "^2",
     "@sentry/node": "^10.73.0",
