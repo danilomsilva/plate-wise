@@ -64,24 +64,27 @@ const save = (cookie: string, over: Record<string, unknown> = {}) =>
 
 describe('entries persistence', () => {
   it('rejects every route without a session', async () => {
-    const cases: { method: 'POST' | 'GET' | 'PATCH' | 'DELETE'; url: string; payload?: unknown }[] =
-      [
-        {
-          method: 'POST',
-          url: '/entries',
-          payload: {
-            slot: 'dinner',
-            date: '2026-09-08',
-            logged_at: '2026-09-08T19:30:00.000Z',
-            source: 'typed',
-            items: [item()],
-          },
+    const cases: {
+      method: 'POST' | 'GET' | 'PATCH' | 'DELETE';
+      url: string;
+      payload?: Record<string, unknown>;
+    }[] = [
+      {
+        method: 'POST',
+        url: '/entries',
+        payload: {
+          slot: 'dinner',
+          date: '2026-09-08',
+          logged_at: '2026-09-08T19:30:00.000Z',
+          source: 'typed',
+          items: [item()],
         },
-        { method: 'GET', url: '/entries' },
-        { method: 'GET', url: '/entries/suggestions?slot=dinner' },
-        { method: 'PATCH', url: '/entries/abc', payload: { slot: 'lunch' } },
-        { method: 'DELETE', url: '/entries/abc' },
-      ];
+      },
+      { method: 'GET', url: '/entries' },
+      { method: 'GET', url: '/entries/suggestions?slot=dinner' },
+      { method: 'PATCH', url: '/entries/abc', payload: { slot: 'lunch' } },
+      { method: 'DELETE', url: '/entries/abc' },
+    ];
     for (const { method, url, payload } of cases) {
       const res = await app.inject({ method, url, payload });
       expect(res.statusCode, `${method} ${url}`).toBe(401);
