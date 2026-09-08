@@ -75,6 +75,7 @@ erDiagram
     numeric kcal
     int nova_group
     text nova_source
+    text food_group
     bool assumed_quantity
     bool estimated
   }
@@ -214,6 +215,7 @@ later when matching improves.
 | `fat_g` | numeric | |
 | `nova_group` | int | 1–4 |
 | `nova_source` | text | `database` \| `llm` |
+| `food_group` | text | one of the ten in the [glossary](02-glossary.md); resolved from the source or the extraction hint |
 | `confidence` | numeric | 0–1, from extraction |
 | `assumed_quantity` | bool | portion was inferred, not stated |
 | `estimated` | bool | macros came from the LLM (no database match) |

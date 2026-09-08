@@ -1,6 +1,9 @@
 import {
+  boolean,
   date,
+  index,
   integer,
+  jsonb,
   numeric,
   pgTable,
   text,
@@ -85,3 +88,58 @@ export const sessions = pgTable('sessions', {
   lastSeenAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   expiresAt: timestamp({ withTimezone: true }).notNull(),
 });
+
+/**
+ * One logged meal (docs/04-data-model.md). `date` is the local calendar date in
+ * the user's timezone at write time. `copied_from_entry_id` is a provenance
+ * note, never a live link — editing or deleting either side is independent.
+ */
+export const entries = pgTable(
+  'entries',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    date: date().notNull(),
+    slot: text().notNull(),
+    loggedAt: timestamp({ withTimezone: true }).notNull(),
+    rawText: text(), // text the user typed for any newly parsed items
+    rawLlmResponse: jsonb(), // TODO(B4+): thread the extraction response through /entries/parse
+    promptVersion: text(),
+    source: text().notNull(), // 'typed' | 'repeat' | 'household'
+    copiedFromEntryId: uuid(), // no FK — provenance only
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('entries_user_id_date_idx').on(t.userId, t.date)],
+);
+
+/** The resolved items of an entry. Macros are stored, not referenced. */
+export const entryItems = pgTable(
+  'entry_items',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    entryId: uuid()
+      .notNull()
+      .references(() => entries.id, { onDelete: 'cascade' }),
+    foodId: uuid().references(() => foods.id),
+    name: text().notNull(),
+    quantity: numeric({ mode: 'number' }).notNull(),
+    unit: text().notNull(),
+    kcal: numeric({ mode: 'number' }).notNull(),
+    proteinG: numeric('protein_g', { mode: 'number' }).notNull(),
+    carbsG: numeric('carbs_g', { mode: 'number' }).notNull(),
+    fatG: numeric('fat_g', { mode: 'number' }).notNull(),
+    novaGroup: integer().notNull(),
+    novaSource: text().notNull(), // 'database' | 'llm'
+    foodGroup: text().notNull(),
+    confidence: numeric({ mode: 'number' }).notNull(),
+    assumedQuantity: boolean().notNull(),
+    estimated: boolean().notNull(),
+  },
+  (t) => [
+    index('entry_items_entry_id_idx').on(t.entryId),
+    index('entry_items_food_id_idx').on(t.foodId),
+  ],
+);

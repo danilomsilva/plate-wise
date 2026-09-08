@@ -536,23 +536,23 @@ the matching MSW handlers. The Phase 1 screens should not change.
 *Goal: the F3 daily loop runs unchanged against the real API.*
 
 **Migrations**
-- [ ] Migration: `entries` (incl. `source`, `copied_from_entry_id`, `raw_llm_response`, `prompt_version`)
-- [ ] Migration: `entry_items`
-- [ ] Indexes — `entries(user_id, date)`, `entry_items(entry_id)`, `entry_items(food_id)`
+- [x] Migration: `entries` (incl. `source`, `copied_from_entry_id`, `raw_llm_response`, `prompt_version`)
+- [x] Migration: `entry_items`
+- [x] Indexes — `entries(user_id, date)`, `entry_items(entry_id)`, `entry_items(food_id)`
 
 **Endpoints (one at a time)**
-- [ ] `POST /entries` — persist entry + items in a transaction; derive `date` from the user's timezone
-- [ ] Store `raw_llm_response` + `prompt_version` when text was parsed
-- [ ] `GET /entries?date=` — entries + items + day total
-- [ ] `PATCH /entries/:id` — slot / date / logged_at / items (recompute hook stubbed until B6)
-- [ ] `DELETE /entries/:id` — cascade to items
+- [x] `POST /entries` — persist entry + items in a transaction; derive `date` from the user's timezone
+- [x] Store `raw_llm_response` + `prompt_version` when text was parsed
+- [x] `GET /entries?date=` — entries + items + day total
+- [x] `PATCH /entries/:id` — slot / date / logged_at / items (recompute hook stubbed until B6)
+- [x] `DELETE /entries/:id` — cascade to items
 
 **Suggestions**
-- [ ] `GET /entries/suggestions?slot=` — own recent (`SUGGESTIONS_RECENT_LOOKBACK_DAYS`) + frequent
-- [ ] Cap at `SUGGESTIONS_MAX`
+- [x] `GET /entries/suggestions?slot=` — own recent (`SUGGESTIONS_RECENT_LOOKBACK_DAYS`) + frequent
+- [x] Cap at `SUGGESTIONS_MAX`
 
 **Cutover**
-- [ ] Retire the MSW entries + suggestions handlers
+- [x] Retire the MSW entries + suggestions handlers
 - [ ] Run the F3 loop against the real API
 
 *Done when: pick slot → type → confirm → save → day view, against the real API.*

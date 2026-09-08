@@ -60,7 +60,7 @@ handler (or real route), and this doc move together.
 | Route | Body / query | Result |
 |---|---|---|
 | `POST /entries/parse` | `{ slot, text }` | Runs extraction + resolution. Returns `{ items }` (resolved items), **unsaved**. Never persists. |
-| `POST /entries` | `{ slot, date, logged_at, source, copied_from_entry_id?, items[] }` | Saves the confirmed entry and items. `source` is `typed`, `repeat`, or `household`; `copied_from_entry_id` is set for the latter two. Returns the created `Entry` (`201`). Triggers recompute. |
+| `POST /entries` | `{ slot, date, logged_at, source, copied_from_entry_id?, raw_text?, items[] }` | Saves the confirmed entry and items. `source` is `typed`, `repeat`, or `household`; `copied_from_entry_id` is set for the latter two. `raw_text` is the text the user typed when new items were parsed; it is stored with the current `prompt_version`. The server sets `date` to the local day of `logged_at` in the user's timezone. Returns the created `Entry` (`201`). Triggers recompute. |
 | `GET /entries?date=YYYY-MM-DD` | — | `{ date, entries, total_kcal }` — the caller's entries for that date, each with items. |
 | `PATCH /entries/:id` | any of `slot, date, logged_at, items[]` | Updates the entry, returns it. Triggers recompute for the old and new dates and 13 days forward of each. |
 | `DELETE /entries/:id` | — | Deletes the entry and items. `204`. Triggers recompute. |

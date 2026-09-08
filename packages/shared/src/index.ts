@@ -130,6 +130,8 @@ export interface SaveEntryBody {
   logged_at: string; // ISO 8601
   source: EntrySource;
   copied_from_entry_id?: string;
+  /** The text the user typed, when newly parsed items are being saved. */
+  raw_text?: string;
   items: ResolvedItem[];
 }
 
