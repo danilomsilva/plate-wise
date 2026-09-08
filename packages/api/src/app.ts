@@ -1,6 +1,8 @@
 import Fastify, { LogController, type FastifyInstance } from 'fastify';
 import { errorEnvelope } from './plugins/errors.js';
 import { requestLog } from './plugins/request-log.js';
+import { sessionPlugin } from './plugins/session.js';
+import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
 
 /**
@@ -17,7 +19,9 @@ export function buildApp(): FastifyInstance {
 
   app.register(errorEnvelope);
   app.register(requestLog);
+  app.register(sessionPlugin);
   app.register(healthRoutes);
+  app.register(authRoutes);
 
   return app;
 }

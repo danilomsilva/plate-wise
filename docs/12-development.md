@@ -72,6 +72,16 @@ npm run db:migrate     # applies pending migrations
 npm run db:studio      # Drizzle Studio, for inspecting local data
 ```
 
+`packages/api` integration tests use their own database. Once:
+
+```
+docker compose exec db createdb -U platewise platewise_test
+cp .env.test.example .env.test
+```
+
+The test run migrates it automatically; CI provisions the same database as a
+service.
+
 Generated migration files are committed. They are **never edited after they
 land** — a mistake is corrected by a new migration.
 
