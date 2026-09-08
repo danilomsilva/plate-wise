@@ -561,18 +561,18 @@ the matching MSW handlers. The Phase 1 screens should not change.
 
 *Goal: a day's inputs produce an index that its own values explain.*
 
-- [ ] Verify every scoring constant is in the config module — no inline literals
-- [ ] Pure function: calorie component (symmetric band)
-- [ ] Unit tests: calorie component — inside band, taper, at/over the zero point, under-eating symmetry
-- [ ] Pure function: NOVA subscore — calorie-weighted average of the group map
-- [ ] Unit tests: NOVA subscore — mixed groups, `llm`-sourced items included
-- [ ] Pure function: `nova_confidence` — database-classified calorie share
-- [ ] Pure function: variety subscore over a 14-day window — distinct foods + groups
-- [ ] Unit tests: variety subscore — thresholds, group weighting
-- [ ] Pure function: the pre-14-day path — `quality = nova_subscore`, `variety = null`
-- [ ] Pure function: the index — weighted sum, rounded
-- [ ] Pure function: the complete-day rule — `≥ COMPLETE_MIN_SLOTS` slots and `≥ COMPLETE_MIN_KCAL_RATIO × maintenance`
-- [ ] Unit tests: index + complete-day, matching the worked examples in `05-scoring.md`
+- [x] Verify every scoring constant is in the config module — no inline literals
+- [x] Pure function: calorie component (symmetric band)
+- [x] Unit tests: calorie component — inside band, taper, at/over the zero point, under-eating symmetry
+- [x] Pure function: NOVA subscore — calorie-weighted average of the group map
+- [x] Unit tests: NOVA subscore — mixed groups, `llm`-sourced items included
+- [x] Pure function: `nova_confidence` — database-classified calorie share
+- [x] Pure function: variety subscore over a 14-day window — distinct foods + groups
+- [x] Unit tests: variety subscore — thresholds, group weighting
+- [x] Pure function: the pre-14-day path — `quality = nova_subscore`, `variety = null`
+- [x] Pure function: the index — weighted sum, rounded
+- [x] Pure function: the complete-day rule — `≥ COMPLETE_MIN_SLOTS` slots and `≥ COMPLETE_MIN_KCAL_RATIO × maintenance`
+- [x] Unit tests: index + complete-day, matching the worked examples in `05-scoring.md`
 
 *Done when: a single day can be scored purely from its inputs.*
 
