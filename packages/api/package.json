@@ -17,8 +17,10 @@
   },
   "dependencies": {
     "@fastify/cookie": "^11",
+    "@google/genai": "^2.21.0",
     "@node-rs/argon2": "^2",
     "@sentry/node": "^10.73.0",
+    "ajv": "^8.20.0",
     "drizzle-orm": "^0.45.2",
     "fastify": "^5",
     "fastify-plugin": "^5",

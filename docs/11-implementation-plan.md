@@ -471,26 +471,26 @@ the matching MSW handlers. The Phase 1 screens should not change.
 *Goal: real text → validated structured items via Gemini.*
 
 **Provider adapter**
-- [ ] Define the `LlmProvider` interface — one `extract(text, slot)` returning validated items
-- [ ] Gemini adapter — `@google/genai` client, `GEMINI_API_KEY` from config
-- [ ] Configure the Gemini call for JSON mode with a response schema
-- [ ] Select the adapter from `LLM_PROVIDER` / `LLM_MODEL`
+- [x] Define the `LlmProvider` interface — one `extract(text, slot)` returning validated items
+- [x] Gemini adapter — `@google/genai` client, `GEMINI_API_KEY` from config
+- [x] Configure the Gemini call for JSON mode with a response schema
+- [x] Select the adapter from `LLM_PROVIDER` / `LLM_MODEL`
 
 **Prompt**
-- [ ] Write the extraction prompt, versioned as `PROMPT_VERSION`
-- [ ] Encode the Ireland adult-portion assumptions and English-only scope in the prompt
+- [x] Write the extraction prompt, versioned as `PROMPT_VERSION`
+- [x] Encode the Ireland adult-portion assumptions and English-only scope in the prompt
 
 **Validation**
-- [ ] JSON-schema validator for the extraction response
-- [ ] One retry on invalid output (`LLM_MAX_RETRIES`)
-- [ ] Clean error on repeated failure, preserving the user's text
+- [x] JSON-schema validator for the extraction response
+- [x] One retry on invalid output (`LLM_MAX_RETRIES`)
+- [x] Clean error on repeated failure, preserving the user's text
 
 **Endpoint**
-- [ ] `POST /entries/parse` — call the adapter, return items only; no DB, no macros, no persistence
+- [x] `POST /entries/parse` — call the adapter, return items only; no DB, no macros, no persistence
 
 **Tests**
-- [ ] Contract test with a stubbed adapter — valid response
-- [ ] Contract test — malformed response → retry → clean error
+- [x] Contract test with a stubbed adapter — valid response
+- [x] Contract test — malformed response → retry → clean error
 
 *Done when: a typed meal returns schema-valid structured items with assumed portions.*
 

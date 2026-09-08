@@ -5,7 +5,7 @@ import { buildApp } from '../app.js';
 import { db } from '../db/index.js';
 import { sessions } from '../db/schema.js';
 import { ageInYears, maintenanceKcal } from '../lib/maintenance.js';
-import { closeTestDb, resetTestDb, setupTestDb } from '../test/db.js';
+import { resetTestDb, setupTestDb } from '../test/db.js';
 
 let app: FastifyInstance;
 
@@ -17,10 +17,7 @@ beforeAll(async () => {
   await app.ready();
 });
 
-afterAll(async () => {
-  await app.close();
-  await closeTestDb();
-});
+afterAll(() => app.close());
 
 beforeEach(resetTestDb);
 
