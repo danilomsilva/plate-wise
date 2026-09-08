@@ -18,6 +18,12 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (p) => p.replace(/^\/api/, ''),
       },
+      // Convenience: open http://localhost:5173/health in a browser to hit the
+      // API's unprefixed liveness route without the SPA router swallowing it.
+      '/health': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+      },
     },
   },
   test: {
