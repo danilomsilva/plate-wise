@@ -77,3 +77,10 @@ in [scoring.md](05-scoring.md) reference these names.
 | `LLM_MODEL` | `gemini-2.5-flash` | Model used for extraction and for macro fallback. |
 | `LLM_MAX_RETRIES` | `1` | Re-attempts on a malformed extraction response before a clean error is returned. |
 | `PROMPT_VERSION` | `v1` | Current extraction prompt version; written onto every entry. |
+
+## Authentication
+
+| Name | Default | Meaning |
+|---|---|---|
+| `SESSION_TTL_DAYS` | `30` | Session lifetime from creation; also the session cookie's `Max-Age`. |
+| `ARGON2` | `memoryCost 19456 KiB, timeCost 2, parallelism 1` | argon2id parameters for password hashing (OWASP low-memory profile). |
