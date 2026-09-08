@@ -23,6 +23,7 @@ import {
   recentForSlot,
   updateEntry,
 } from '../entries/repo.js';
+import { displayNameOf, householdIdOf, memberIds } from '../household/repo.js';
 import { PROMPT_VERSION } from '../llm/prompt.js';
 import { requireAuth } from '../plugins/session.js';
 
@@ -250,18 +251,50 @@ export const entriesRoutes = fp(
         const nowMs = Date.now();
         const rank = (r: { entry: Entry; count: number }) =>
           r.count + (nowMs - Date.parse(r.entry.logged_at) < 3 * 86_400_000 ? 0.5 : 0);
+        const labelOf = (e: Entry) => e.items.map((i) => i.name).join(', ');
 
-        return [...byLabel.values()]
+        const own: Suggestion[] = [...byLabel.values()]
           .sort((a, b) => rank(b) - rank(a) || b.entry.logged_at.localeCompare(a.entry.logged_at))
-          .slice(0, config.households.SUGGESTIONS_MAX)
           .map(({ entry, count }) => ({
             source_entry_id: entry.id,
             slot: entry.slot,
-            label: entry.items.map((i) => i.name).join(', '),
+            label: labelOf(entry),
             items: entry.items.map(resolvedFrom),
             total_kcal: entry.items.reduce((s, i) => s + i.kcal, 0),
             count,
           }));
+
+        // Household members' recent meals for this slot — the only cross-member
+        // surface: meal content + who logged it + when. Never their totals.
+        const householdId = await householdIdOf(userId);
+        const household: Suggestion[] = [];
+        if (householdId) {
+          const otherMembers = (await memberIds(householdId)).filter((id) => id !== userId);
+          const ownLabels = new Set(own.map((s) => s.label.toLowerCase()));
+          const seen = new Set<string>();
+          const hhSince = shiftDate(today, -config.households.SUGGESTIONS_HOUSEHOLD_LOOKBACK_DAYS);
+          for (const memberId of otherMembers) {
+            const name = await displayNameOf(memberId);
+            for (const entry of await recentForSlot(memberId, slot, hhSince)) {
+              const label = labelOf(entry);
+              if (ownLabels.has(label.toLowerCase()) || seen.has(entry.id)) continue;
+              seen.add(entry.id);
+              household.push({
+                source_entry_id: entry.id,
+                slot: entry.slot,
+                label,
+                items: entry.items.map(resolvedFrom),
+                total_kcal: entry.items.reduce((s, i) => s + i.kcal, 0),
+                count: 1,
+                logged_by: name,
+                logged_at: entry.logged_at,
+              });
+            }
+          }
+          household.sort((a, b) => (b.logged_at ?? '').localeCompare(a.logged_at ?? ''));
+        }
+
+        return [...own, ...household].slice(0, config.households.SUGGESTIONS_MAX);
       },
     );
 

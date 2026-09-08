@@ -3,6 +3,7 @@ import fp from 'fastify-plugin';
 import type { ActivityLevel, MeResponse, Profile, Sex, UpdateProfileBody } from '@platewise/shared';
 import { db } from '../db/index.js';
 import { users } from '../db/schema.js';
+import { summaryFor } from '../household/repo.js';
 import { ageInYears, maintenanceKcal } from '../lib/maintenance.js';
 import { requireAuth } from '../plugins/session.js';
 
@@ -64,7 +65,7 @@ export const meRoutes = fp(
     app.get('/me', { preHandler: requireAuth }, async (request): Promise<MeResponse> => {
       const [row] = await db.select().from(users).where(eq(users.id, request.user!.id)).limit(1);
       if (!row) throw unauthenticated();
-      return { profile: toProfile(row), household: null };
+      return { profile: toProfile(row), household: await summaryFor(request.user!.id) };
     });
 
     app.patch(
@@ -126,7 +127,7 @@ export const meRoutes = fp(
         if (patch.maintenanceKcal !== undefined) {
           await app.recomputer.recomputeAll(current.id);
         }
-        return { profile: toProfile(updated!), household: null };
+        return { profile: toProfile(updated!), household: await summaryFor(current.id) };
       },
     );
 

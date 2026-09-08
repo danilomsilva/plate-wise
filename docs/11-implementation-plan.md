@@ -616,36 +616,36 @@ the matching MSW handlers. The Phase 1 screens should not change.
 *Goal: the F6 flow runs against the real API and isolation holds.*
 
 **Migrations**
-- [ ] Migration: `households`
-- [ ] Migration: `household_members` (unique `user_id`)
-- [ ] Migration: `household_invites` (unique `(household_id, email)` while pending)
+- [x] Migration: `households`
+- [x] Migration: `household_members` (unique `user_id`)
+- [x] Migration: `household_invites` (unique `(household_id, email)` while pending)
 
 **Membership endpoints (one at a time)**
-- [ ] `POST /household` — create, caller = owner + first member
-- [ ] `GET /household` — household + members (names + join dates only)
-- [ ] `PATCH /household` — rename, owner only
-- [ ] `POST /household/invites` — owner only; reject past `HOUSEHOLD_MAX_MEMBERS`
-- [ ] `GET /household/invites` — owner's outstanding / caller's addressed
-- [ ] `DELETE /household/invites/:id` — owner revokes
-- [ ] `POST /household/invites/:id/accept` — join; require `leave_current` if already in one
-- [ ] `POST /household/invites/:id/decline`
-- [ ] `POST /household/leave` — plain member path
-- [ ] `POST /household/leave` — owner path: transfer to the oldest member; delete the household if last
-- [ ] `DELETE /household/members/:user_id` — owner removes a member
+- [x] `POST /household` — create, caller = owner + first member
+- [x] `GET /household` — household + members (names + join dates only)
+- [x] `PATCH /household` — rename, owner only
+- [x] `POST /household/invites` — owner only; reject past `HOUSEHOLD_MAX_MEMBERS`
+- [x] `GET /household/invites` — owner's outstanding / caller's addressed
+- [x] `DELETE /household/invites/:id` — owner revokes
+- [x] `POST /household/invites/:id/accept` — join; require `leave_current` if already in one
+- [x] `POST /household/invites/:id/decline`
+- [x] `POST /household/leave` — plain member path
+- [x] `POST /household/leave` — owner path: transfer to the oldest member; delete the household if last
+- [x] `DELETE /household/members/:user_id` — owner removes a member
 
 **Suggestions**
-- [ ] Extend `GET /entries/suggestions` with household members' meals within `SUGGESTIONS_HOUSEHOLD_LOOKBACK_DAYS`
-- [ ] Attach `logged_by` + `logged_at`; merge-rank with own suggestions under `SUGGESTIONS_MAX`
+- [x] Extend `GET /entries/suggestions` with household members' meals within `SUGGESTIONS_HOUSEHOLD_LOOKBACK_DAYS`
+- [x] Attach `logged_by` + `logged_at`; merge-rank with own suggestions under `SUGGESTIONS_MAX`
 
 **Isolation**
-- [ ] Audit every household route — no totals, index, or trends of another member
-- [ ] Retire the MSW household handlers
+- [x] Audit every household route — no totals, index, or trends of another member
+- [x] Retire the MSW household handlers
 
 **Tests**
-- [ ] Integration test — create → invite → accept → both see each other's suggestions
-- [ ] Integration test — a member cannot read another's `GET /entries?date=` or `GET /scores/*`
-- [ ] Integration test — owner leaves → ownership moves to the oldest member
-- [ ] Integration test — membership cap enforced
+- [x] Integration test — create → invite → accept → both see each other's suggestions
+- [x] Integration test — a member cannot read another's `GET /entries?date=` or `GET /scores/*`
+- [x] Integration test — owner leaves → ownership moves to the oldest member
+- [x] Integration test — membership cap enforced
 
 *Done when: one member logs a dinner, another adjusts it from a suggestion and saves it as their own — and neither can see the other's numbers.*
 

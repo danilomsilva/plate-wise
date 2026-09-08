@@ -5,6 +5,7 @@ import { setupServer } from 'msw/node';
 import { handlers } from '../mocks/handlers';
 import { backendStubHandlers } from '../mocks/handlers/backend-stubs';
 import { entriesHandlers } from '../mocks/handlers/entries';
+import { householdHandlers } from '../mocks/handlers/household';
 import { scoresHandlers } from '../mocks/handlers/scores';
 
 // The app calls fetch('/api/...') with a root-relative URL. Node's fetch needs
@@ -25,6 +26,7 @@ export const server = setupServer(
   ...backendStubHandlers,
   ...entriesHandlers,
   ...scoresHandlers,
+  ...householdHandlers,
 );
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));

@@ -10,6 +10,7 @@ import { sessionPlugin } from './plugins/session.js';
 import { authRoutes } from './routes/auth.js';
 import { entriesRoutes } from './routes/entries.js';
 import { healthRoutes } from './routes/health.js';
+import { householdRoutes } from './routes/household.js';
 import { meRoutes } from './routes/me.js';
 import { scoresRoutes } from './routes/scores.js';
 
@@ -44,6 +45,7 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   app.register(meRoutes);
   app.register(entriesRoutes);
   app.register(scoresRoutes);
+  app.register(householdRoutes);
 
   return app;
 }

@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import {
   boolean,
   date,
@@ -173,4 +174,54 @@ export const dailyScores = pgTable(
     computedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex('daily_scores_user_id_date_key').on(t.userId, t.date)],
+);
+
+/** A group of people who live together (docs/04-data-model.md). The owner must
+ *  also have a `household_members` row. */
+export const households = pgTable('households', {
+  id: uuid().primaryKey().defaultRandom(),
+  name: text().notNull(),
+  ownerUserId: uuid()
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+/** One person is in one household at a time — `user_id` is unique. */
+export const householdMembers = pgTable(
+  'household_members',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    householdId: uuid()
+      .notNull()
+      .references(() => households.id, { onDelete: 'cascade' }),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    joinedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('household_members_user_id_key').on(t.userId)],
+);
+
+/** An invite to an email. Actionable once that address has an account. */
+export const householdInvites = pgTable(
+  'household_invites',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    householdId: uuid()
+      .notNull()
+      .references(() => households.id, { onDelete: 'cascade' }),
+    email: text().notNull(), // lowercased by the routes
+    invitedBy: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    status: text().notNull().default('pending'), // pending | accepted | declined | revoked
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    resolvedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex('household_invites_pending_key')
+      .on(t.householdId, t.email)
+      .where(sql`${t.status} = 'pending'`),
+  ],
 );
