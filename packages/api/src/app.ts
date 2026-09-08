@@ -1,16 +1,24 @@
 import Fastify, { LogController, type FastifyInstance } from 'fastify';
+import type { LlmProvider } from './llm/types.js';
 import { errorEnvelope } from './plugins/errors.js';
+import { llmPlugin } from './plugins/llm.js';
 import { requestLog } from './plugins/request-log.js';
 import { sessionPlugin } from './plugins/session.js';
 import { authRoutes } from './routes/auth.js';
+import { entriesRoutes } from './routes/entries.js';
 import { healthRoutes } from './routes/health.js';
 import { meRoutes } from './routes/me.js';
+
+export interface BuildAppOptions {
+  /** Inject a stub LLM provider in tests; defaults to the one from config. */
+  llm?: LlmProvider;
+}
 
 /**
  * Builds a configured Fastify instance without starting it — `server.ts` calls
  * `listen`, tests build an instance and drive it with `inject`.
  */
-export function buildApp(): FastifyInstance {
+export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
   // Suppress Fastify's built-in "incoming request" / "request completed" lines —
   // the `request-log` plugin emits the single line we want instead.
   const app = Fastify({
@@ -21,9 +29,11 @@ export function buildApp(): FastifyInstance {
   app.register(errorEnvelope);
   app.register(requestLog);
   app.register(sessionPlugin);
+  app.register(llmPlugin, { provider: options.llm });
   app.register(healthRoutes);
   app.register(authRoutes);
   app.register(meRoutes);
+  app.register(entriesRoutes);
 
   return app;
 }

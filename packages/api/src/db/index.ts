@@ -7,7 +7,10 @@ if (!connectionString) {
   throw new Error('DATABASE_URL is not set');
 }
 
-export const pool = new Pool({ connectionString });
+// `allowExitOnIdle` lets the test process exit once queries settle without an
+// explicit `pool.end()` per test file; the server holds the loop open via
+// `listen`, so it is a no-op there and `server.ts` still ends the pool onClose.
+export const pool = new Pool({ connectionString, allowExitOnIdle: true });
 export const db = drizzle(pool, { schema, casing: 'snake_case' });
 
 /**

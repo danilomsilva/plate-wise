@@ -34,11 +34,15 @@ export const errorEnvelope = fp(
           ? error.code
           : (CODE_BY_STATUS[status] ?? 'internal_error');
 
+      // Structured detail is exposed only on client errors — never on a 5xx.
+      const details =
+        status >= 500 ? undefined : (error.validation ?? (error as { details?: unknown }).details);
+
       const body: ApiError = {
         error: {
           code,
           message: status >= 500 ? 'Something went wrong.' : error.message,
-          ...(error.validation ? { details: error.validation } : {}),
+          ...(details !== undefined ? { details } : {}),
         },
       };
       reply.status(status).send(body);
