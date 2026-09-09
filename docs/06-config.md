@@ -81,7 +81,7 @@ names.
 | Name | Default | Meaning |
 |---|---|---|
 | `LLM_PROVIDER` | `gemini` | Which provider adapter the extraction service uses. |
-| `LLM_MODEL` | `gemini-2.5-flash-lite` | Model used for extraction and for macro fallback. Lite tier — the free quota is small. |
+| `LLM_MODEL` | `gemini-3.5-flash-lite` | Model used for extraction and for macro fallback. Lite tier — the free quota is small. |
 | `LLM_MAX_RETRIES` | `1` | Re-attempts on a malformed extraction response before a clean error is returned. |
 | `PROMPT_VERSION` | `v1` | Current extraction prompt version; written onto every entry. |
 
