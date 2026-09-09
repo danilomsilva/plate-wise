@@ -50,6 +50,13 @@
       "when": 1788900264630,
       "tag": "0006_optimal_kronos",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1788982085889,
+      "tag": "0007_material_siren",
+      "breakpoints": true
     }
   ]
 }

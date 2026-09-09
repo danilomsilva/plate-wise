@@ -1,4 +1,4 @@
-import { and, desc, eq, gte } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray } from 'drizzle-orm';
 import type {
   Entry,
   EntryItem,
@@ -9,7 +9,8 @@ import type {
   Slot,
 } from '@platewise/shared';
 import { db } from '../db/index.js';
-import { entries, entryItems } from '../db/schema.js';
+import { entries, entryItems, foods } from '../db/schema.js';
+import { normaliseName } from '../nutrition/normalise.js';
 
 type EntryRow = typeof entries.$inferSelect;
 type ItemRow = typeof entryItems.$inferSelect;
@@ -51,10 +52,33 @@ function toEntry(row: EntryRow, items: ItemRow[]): Entry {
   };
 }
 
-const itemValues = (entryId: string, items: ResolvedItem[]) =>
-  items.map((it) => ({
+const byPosition = (a: { position: number }, b: { position: number }): number =>
+  a.position - b.position;
+
+/**
+ * Map the normalised name of each item to a cached `foods.id`, when the cache
+ * already holds it (populated by the resolution ladder at parse time). Items the
+ * user renamed or added by hand simply miss and keep `food_id` null.
+ */
+async function foodIdsByName(items: ResolvedItem[]): Promise<Map<string, string>> {
+  const names = [...new Set(items.map((it) => normaliseName(it.name)))];
+  if (names.length === 0) return new Map();
+  const rows = await db
+    .select({ id: foods.id, normalisedName: foods.normalisedName })
+    .from(foods)
+    .where(inArray(foods.normalisedName, names));
+  return new Map(rows.map((r) => [r.normalisedName, r.id]));
+}
+
+const itemValues = (
+  entryId: string,
+  items: ResolvedItem[],
+  foodIdByName: Map<string, string>,
+) =>
+  items.map((it, position) => ({
     entryId,
-    foodId: null,
+    position,
+    foodId: foodIdByName.get(normaliseName(it.name)) ?? null,
     name: it.name,
     quantity: it.quantity,
     unit: it.unit,
@@ -83,7 +107,8 @@ export interface CreateEntryInput {
 }
 
 /** Insert an entry and its items in one transaction. */
-export function createEntry(input: CreateEntryInput): Promise<Entry> {
+export async function createEntry(input: CreateEntryInput): Promise<Entry> {
+  const foodIdByName = await foodIdsByName(input.items);
   return db.transaction(async (tx) => {
     const [row] = await tx
       .insert(entries)
@@ -99,10 +124,35 @@ export function createEntry(input: CreateEntryInput): Promise<Entry> {
       })
       .returning();
     const items = input.items.length
-      ? await tx.insert(entryItems).values(itemValues(row!.id, input.items)).returning()
+      ? await tx
+          .insert(entryItems)
+          .values(itemValues(row!.id, input.items, foodIdByName))
+          .returning()
       : [];
-    return toEntry(row!, items);
+    return toEntry(row!, items.sort(byPosition));
   });
+}
+
+/** Attach items to entry rows with one batched query, preserving row order. */
+async function hydrate(rows: EntryRow[]): Promise<Entry[]> {
+  if (rows.length === 0) return [];
+  const items = await db
+    .select()
+    .from(entryItems)
+    .where(
+      inArray(
+        entryItems.entryId,
+        rows.map((r) => r.id),
+      ),
+    )
+    .orderBy(entryItems.position);
+  const byEntry = new Map<string, ItemRow[]>();
+  for (const it of items) {
+    const list = byEntry.get(it.entryId);
+    if (list) list.push(it);
+    else byEntry.set(it.entryId, [it]);
+  }
+  return rows.map((row) => toEntry(row, byEntry.get(row.id) ?? []));
 }
 
 /** The caller's entries for one date, each with its items and ordered by time. */
@@ -112,13 +162,7 @@ export async function getDay(userId: string, date: string): Promise<Entry[]> {
     .from(entries)
     .where(and(eq(entries.userId, userId), eq(entries.date, date)))
     .orderBy(entries.loggedAt);
-
-  const out: Entry[] = [];
-  for (const row of rows) {
-    const items = await db.select().from(entryItems).where(eq(entryItems.entryId, row.id));
-    out.push(toEntry(row, items));
-  }
-  return out;
+  return hydrate(rows);
 }
 
 /** Return the row only if it exists and belongs to `userId`. */
@@ -152,10 +196,15 @@ export function updateEntry(id: string, patch: UpdateEntryPatch): Promise<Entry>
     if (patch.items) {
       await tx.delete(entryItems).where(eq(entryItems.entryId, id));
       if (patch.items.length > 0) {
-        await tx.insert(entryItems).values(itemValues(id, patch.items));
+        const foodIdByName = await foodIdsByName(patch.items);
+        await tx.insert(entryItems).values(itemValues(id, patch.items, foodIdByName));
       }
     }
-    const items = await tx.select().from(entryItems).where(eq(entryItems.entryId, id));
+    const items = await tx
+      .select()
+      .from(entryItems)
+      .where(eq(entryItems.entryId, id))
+      .orderBy(entryItems.position);
     return toEntry(row!, items);
   });
 }
@@ -165,18 +214,15 @@ export async function deleteEntry(id: string): Promise<void> {
 }
 
 /** The caller's entries for a slot since `sinceDate` (inclusive), newest first. */
-export function recentForSlot(userId: string, slot: Slot, sinceDate: string): Promise<Entry[]> {
-  return db
+export async function recentForSlot(
+  userId: string,
+  slot: Slot,
+  sinceDate: string,
+): Promise<Entry[]> {
+  const rows = await db
     .select()
     .from(entries)
     .where(and(eq(entries.userId, userId), eq(entries.slot, slot), gte(entries.date, sinceDate)))
-    .orderBy(desc(entries.loggedAt))
-    .then(async (rows) => {
-      const out: Entry[] = [];
-      for (const row of rows) {
-        const items = await db.select().from(entryItems).where(eq(entryItems.entryId, row.id));
-        out.push(toEntry(row, items));
-      }
-      return out;
-    });
+    .orderBy(desc(entries.loggedAt));
+  return hydrate(rows);
 }

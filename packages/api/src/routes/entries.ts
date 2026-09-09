@@ -324,9 +324,16 @@ export const entriesRoutes = fp(
         const owned = await findOwned(request.user!.id, id);
         if (!owned) throw notFound();
 
+        // A changed time re-derives the authoritative date the same way POST
+        // does: the local day of logged_at in the user's timezone. An explicit
+        // date with no time change is taken as given.
+        const date = body.logged_at
+          ? localDate(body.logged_at, await timezoneOf(request.user!.id), body.date ?? owned.date)
+          : body.date;
+
         const updated = await updateEntry(id, {
           slot: body.slot,
-          date: body.date,
+          date,
           loggedAt: body.logged_at ? new Date(body.logged_at) : undefined,
           items: body.items,
         });

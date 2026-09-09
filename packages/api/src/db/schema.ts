@@ -4,7 +4,6 @@ import {
   date,
   index,
   integer,
-  jsonb,
   numeric,
   pgTable,
   text,
@@ -121,7 +120,6 @@ export const entries = pgTable(
     slot: text().notNull(),
     loggedAt: timestamp({ withTimezone: true }).notNull(),
     rawText: text(), // text the user typed for any newly parsed items
-    rawLlmResponse: jsonb(), // TODO(B4+): thread the extraction response through /entries/parse
     promptVersion: text(),
     source: text().notNull(), // 'typed' | 'repeat' | 'household'
     copiedFromEntryId: uuid(), // no FK — provenance only
@@ -139,6 +137,8 @@ export const entryItems = pgTable(
     entryId: uuid()
       .notNull()
       .references(() => entries.id, { onDelete: 'cascade' }),
+    // 0-based order of the item within its entry, as the user confirmed it.
+    position: integer().notNull().default(0),
     foodId: uuid().references(() => foods.id),
     name: text().notNull(),
     quantity: numeric({ mode: 'number' }).notNull(),

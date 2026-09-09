@@ -5,6 +5,12 @@ export const auth = {
   /** Session lifetime from creation, in days. Also the cookie `Max-Age`. */
   SESSION_TTL_DAYS: 30,
 
+  /**
+   * Minimum staleness before a request rewrites its session's `last_seen_at`.
+   * The value has no product meaning, so it does not need a write per request.
+   */
+  SESSION_LAST_SEEN_THROTTLE_MINUTES: 5,
+
   /** argon2id parameters (OWASP low-memory profile). `memoryCost` is in KiB. */
   ARGON2: {
     memoryCost: 19456,
