@@ -70,11 +70,7 @@ async function foodIdsByName(items: ResolvedItem[]): Promise<Map<string, string>
   return new Map(rows.map((r) => [r.normalisedName, r.id]));
 }
 
-const itemValues = (
-  entryId: string,
-  items: ResolvedItem[],
-  foodIdByName: Map<string, string>,
-) =>
+const itemValues = (entryId: string, items: ResolvedItem[], foodIdByName: Map<string, string>) =>
   items.map((it, position) => ({
     entryId,
     position,
