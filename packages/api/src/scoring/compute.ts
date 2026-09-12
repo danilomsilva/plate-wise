@@ -2,6 +2,7 @@ import { and, eq, gte, lte, min } from 'drizzle-orm';
 import { config } from '../config/index.js';
 import { db } from '../db/index.js';
 import { dailyScores, entries, entryItems, users } from '../db/schema.js';
+import { normaliseName } from '../nutrition/normalise.js';
 import { scoreDay, type ScoreItem } from './score.js';
 
 const WINDOW = config.scoring.VARIETY_WINDOW_DAYS;
@@ -66,8 +67,9 @@ export async function computeDay(userId: string, date: string): Promise<void> {
     .where(
       and(eq(entries.userId, userId), gte(entries.date, windowStart), lte(entries.date, date)),
     );
-  const distinctFoods = new Set(windowRows.map((r) => r.foodId ?? r.name.trim().toLowerCase()))
-    .size;
+  // Identity is the resolved food when known, else the same normalised name the
+  // cache is keyed by — so two spellings of one food count once.
+  const distinctFoods = new Set(windowRows.map((r) => r.foodId ?? normaliseName(r.name))).size;
   const groupsCovered = new Set(windowRows.map((r) => r.foodGroup)).size;
 
   const [f] = await db

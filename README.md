@@ -50,7 +50,7 @@ approach.
 | Backend | Node + Fastify + TypeScript |
 | Database | Postgres + Drizzle ORM |
 | Auth | Session cookies, `sessions` table in Postgres |
-| LLM | Google Gemini API (`gemini-2.5-flash`), free tier, server-side only |
+| LLM | Google Gemini API (`gemini-3.5-flash-lite`), free tier, server-side only |
 | Nutrition | Open Food Facts + USDA FoodData Central, cached locally |
 | Hosting | Railway (EU), three environments: dev / staging / production |
 | Monitoring | Sentry |

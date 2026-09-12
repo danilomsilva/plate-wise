@@ -171,7 +171,7 @@ function ItemRow({ item, onQuantity, onSwap, onRemove }: ItemRowProps) {
         )}
 
         <span className="text-right font-mono text-[16px] text-ink-quiet">
-          {item.added ? '—' : `${item.estimated ? '~' : ''}${item.kcal}`}
+          {item.added ? '—' : `${item.estimated ? '~' : ''}${Math.round(item.kcal)}`}
         </span>
       </div>
 

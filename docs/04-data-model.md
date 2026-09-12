@@ -60,7 +60,6 @@ erDiagram
     text slot
     timestamptz logged_at
     text raw_text
-    jsonb raw_llm_response
     text prompt_version
     text source
     uuid copied_from_entry_id
@@ -68,6 +67,7 @@ erDiagram
   entry_items {
     uuid id PK
     uuid entry_id FK
+    int position
     uuid food_id FK
     text name
     numeric quantity
@@ -192,15 +192,14 @@ requires leaving the current one first.
 | `slot` | text | `breakfast` \| `lunch` \| `dinner` \| `snack` |
 | `logged_at` | timestamptz | the meal time; editable by the user |
 | `raw_text` | text | text the user typed; for a copied meal, only the text for any newly added items; empty for a plain re-log |
-| `raw_llm_response` | jsonb | the extraction response for whatever text was parsed; null when nothing was parsed (plain re-log, or a copied meal with no added items) |
 | `prompt_version` | text | extraction prompt version used, when any text was parsed |
 | `source` | text | `typed` \| `repeat` \| `household` |
 | `copied_from_entry_id` | uuid | set when `source` is `repeat` or `household`; a provenance note, not a live link |
 | `created_at` | timestamptz | |
 | `updated_at` | timestamptz | |
 
-`raw_llm_response` is kept for debugging, prompt iteration, and re-resolving items
-later when matching improves.
+`raw_text` plus `prompt_version` are kept so a meal's items can be re-extracted
+if the prompt or resolution improves.
 
 ## entry_items
 
@@ -208,7 +207,8 @@ later when matching improves.
 |---|---|---|
 | `id` | uuid | pk |
 | `entry_id` | uuid | fk → entries, cascade delete |
-| `food_id` | uuid | fk → foods; null if the item was LLM-estimated |
+| `position` | int | 0-based order of the item within its entry, as confirmed |
+| `food_id` | uuid | fk → foods; null when no cache row matched the item's name (renamed, hand-added, or LLM-estimated) |
 | `name` | text | display name |
 | `quantity` | numeric | |
 | `unit` | text | canonical unit after conversion: `g` or `ml` |

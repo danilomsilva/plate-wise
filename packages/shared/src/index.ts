@@ -1,3 +1,10 @@
+/**
+ * Every calorie figure shown to a user is rounded to a multiple of this. Defined
+ * here so the web app and `packages/api` config share one source; documented in
+ * docs/06-config.md.
+ */
+export const KCAL_ROUNDING = 50;
+
 export interface Health {
   status: 'ok';
 }

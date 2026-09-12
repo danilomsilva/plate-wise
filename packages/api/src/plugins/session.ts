@@ -9,6 +9,9 @@ import { sessions } from '../db/schema.js';
 export const SESSION_COOKIE = 'pw_session';
 
 const TTL_MS = config.auth.SESSION_TTL_DAYS * 86_400_000;
+// Only rewrite `last_seen_at` when it is at least this stale — a request-rate
+// value with no product meaning does not need per-request write amplification.
+const LAST_SEEN_THROTTLE_MS = config.auth.SESSION_LAST_SEEN_THROTTLE_MINUTES * 60_000;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // `Secure` breaks the cookie over plain http on localhost — off for dev/test only.
@@ -75,14 +78,20 @@ export const sessionPlugin = fp(
       if (!sid || !UUID_RE.test(sid)) return;
 
       const [row] = await db
-        .select({ userId: sessions.userId, expiresAt: sessions.expiresAt })
+        .select({
+          userId: sessions.userId,
+          expiresAt: sessions.expiresAt,
+          lastSeenAt: sessions.lastSeenAt,
+        })
         .from(sessions)
         .where(eq(sessions.id, sid))
         .limit(1);
       if (!row || row.expiresAt.getTime() <= Date.now()) return;
 
       request.user = { id: row.userId };
-      await db.update(sessions).set({ lastSeenAt: new Date() }).where(eq(sessions.id, sid));
+      if (Date.now() - row.lastSeenAt.getTime() >= LAST_SEEN_THROTTLE_MS) {
+        await db.update(sessions).set({ lastSeenAt: new Date() }).where(eq(sessions.id, sid));
+      }
     });
   },
   { name: 'session' },

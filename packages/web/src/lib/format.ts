@@ -1,4 +1,6 @@
-export const roundKcal = (n: number) => Math.round(n / 50) * 50;
+import { KCAL_ROUNDING } from '@platewise/shared';
+
+export const roundKcal = (n: number) => Math.round(n / KCAL_ROUNDING) * KCAL_ROUNDING;
 
 export const round5 = (n: number) => Math.round(n / 5) * 5;
 

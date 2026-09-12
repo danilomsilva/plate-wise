@@ -1,10 +1,12 @@
 # Configuration constants
 
 Every value the scoring and resolution logic depends on that is expected to be
-tuned against real data. All of it lives in one module in `packages/api`
-(`src/config/`) and is imported by name. No literal from these tables appears
-anywhere else in the code, and no other document restates a default — formulas
-in [scoring.md](05-scoring.md) reference these names.
+tuned against real data. All of it is read through one module in `packages/api`
+(`src/config/`), imported by name (`KCAL_ROUNDING` is defined in
+`packages/shared` and re-exported there so the web app shares it). No literal
+from these tables appears anywhere else in the code, and no other document
+restates a default — formulas in [scoring.md](05-scoring.md) reference these
+names.
 
 ## Scoring — calorie component
 
@@ -54,7 +56,7 @@ in [scoring.md](05-scoring.md) reference these names.
 
 | Name | Default | Meaning |
 |---|---|---|
-| `KCAL_ROUNDING` | `50` | Every calorie figure shown to a user is rounded to a multiple of this. |
+| `KCAL_ROUNDING` | `50` | Every calorie figure shown to a user is rounded to a multiple of this. Defined in `packages/shared` so the web app rounds by the same value; re-exported through `config.presentation`. |
 
 ## Households and suggestions
 
@@ -79,7 +81,7 @@ in [scoring.md](05-scoring.md) reference these names.
 | Name | Default | Meaning |
 |---|---|---|
 | `LLM_PROVIDER` | `gemini` | Which provider adapter the extraction service uses. |
-| `LLM_MODEL` | `gemini-2.5-flash-lite` | Model used for extraction and for macro fallback. Lite tier — the free quota is small. |
+| `LLM_MODEL` | `gemini-3.5-flash-lite` | Model used for extraction and for macro fallback. Lite tier — the free quota is small. |
 | `LLM_MAX_RETRIES` | `1` | Re-attempts on a malformed extraction response before a clean error is returned. |
 | `PROMPT_VERSION` | `v1` | Current extraction prompt version; written onto every entry. |
 
@@ -88,6 +90,7 @@ in [scoring.md](05-scoring.md) reference these names.
 | Name | Default | Meaning |
 |---|---|---|
 | `SESSION_TTL_DAYS` | `30` | Session lifetime from creation; also the session cookie's `Max-Age`. |
+| `SESSION_LAST_SEEN_THROTTLE_MINUTES` | `5` | Minimum staleness before a request rewrites its session's `last_seen_at`; avoids a write on every request. |
 | `ARGON2` | `memoryCost 19456 KiB, timeCost 2, parallelism 1` | argon2id parameters for password hashing (OWASP low-memory profile). |
 | `RESET_TOKEN_TTL_MINUTES` | `60` | Password-reset token lifetime; single-use, issued only if the email exists. |
 | `PARSE_RATE_PER_MINUTE` | `20` | `POST /entries/parse` calls allowed per session per minute. |
