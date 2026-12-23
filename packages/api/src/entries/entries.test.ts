@@ -47,6 +47,9 @@ const item = (over: Partial<ResolvedItem> = {}): ResolvedItem => ({
   ...over,
 });
 
+/** `YYYY-MM-DD`, relative to now — suggestions only look back a fixed number of days. */
+const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+
 const save = (cookie: string, over: Record<string, unknown> = {}) =>
   app.inject({
     method: 'POST',
@@ -178,13 +181,13 @@ describe('entries persistence', () => {
     // same meal logged three times, plus a different one once
     for (let i = 0; i < 3; i += 1) {
       await save(cookie, {
-        logged_at: `2026-09-0${i + 4}T19:00:00.000Z`,
-        date: `2026-09-0${i + 4}`,
+        logged_at: `${daysAgo(4 - i)}T19:00:00.000Z`,
+        date: daysAgo(4 - i),
       });
     }
     await save(cookie, {
-      logged_at: '2026-09-07T19:00:00.000Z',
-      date: '2026-09-07',
+      logged_at: `${daysAgo(1)}T19:00:00.000Z`,
+      date: daysAgo(1),
       items: [item({ name: 'salmon', kcal: 270 })],
     });
 
