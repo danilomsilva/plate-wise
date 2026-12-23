@@ -9,8 +9,9 @@ Each person has their own account, profile, and index. A household exists so tha
 a meal one member logs shows up as a suggestion for the others — adjust the
 quantities, save it as your own. Totals, scores, and trends are never shared.
 
-> **Status:** pre-development. The `docs/` folder is the agreed specification for
-> v1; no application code exists yet.
+> **Status:** v1 is built, frontend and backend, but not yet released. End-to-end
+> checks against the real API and the first production release are still to do;
+> see the [implementation plan](docs/11-implementation-plan.md).
 
 ## Documentation
 
@@ -67,3 +68,7 @@ docker compose up -d db
 npm run db:migrate
 npm run dev                   # api on :3000, web on :5173
 ```
+
+## License
+
+[MIT](LICENSE)
